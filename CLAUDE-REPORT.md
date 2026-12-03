@@ -13,12 +13,12 @@ Local commits only (no push/merge/PR). Audit: `FULL_AUDIT.md`. Report: `reports/
 - `297da84` Audio: English /k/ letter sound +2.4 dB mean (local ffmpeg gain + limiter)
 - `7cd7ea5` Kid upgrades: rainbow trail of found letters, own-button glow, Hoot proud flap, softer screens (+ tests/round2.mjs)
 - `4aab310` Tap feedback: star burst under the finger
-- (final) docs + PDF
+- `f15a285` Round 2 docs; final commit adds the PDF + smoke results
 
 ## Round 2 test results
 - tests/round2.mjs: **37 passed, 0 failed**
 - Full walk: 150 screens, **505/505 clicks**, 0 console errors, 0 HTTP errors, 114/114 letters, 15/15 taps, 5/5 standalone
-- Smoke: __SMOKE_R2__
+- Smoke: **ALL SMOKE CHECKS PASSED, 0 failed, exit 0 (both builds × 4 viewports × 5 languages × 4 modes, plus audio, Buddy and persistence suites)**
 
 ## Top changes (round 1)
 1. No blockers found. All 779 clips decode, manifests match the disk exactly, every voice is female (pitch check), and the letter-tap order is correct.

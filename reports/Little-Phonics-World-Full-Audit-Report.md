@@ -68,7 +68,7 @@ Total suggested re-recordings: **5 clips** (about 5 short syllables). Everything
 ### Round 2 tests
 - `tests/round2.mjs` (new, 37 checks): 37 passed, 0 failed.
 - Full walk: 150 screens, 505/505 clicks, 0 console errors, 0 HTTP errors, 114/114 letters complete (518/518 clip URLs), 15/15 real taps in the correct order with max 1 clip, 5/5 standalone taps correct.
-- Smoke: __SMOKE_R2__
+- Smoke: **ALL SMOKE CHECKS PASSED, 0 failed, exit 0 (both builds × 4 viewports × 5 languages × 4 modes, plus audio, Buddy and persistence suites)**
 
 ### Still open
 - 5 borrowed-voice letter sounds (see the audio proposals above). The /k/ item is now done.
