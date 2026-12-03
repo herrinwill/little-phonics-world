@@ -17,7 +17,7 @@ The game starts in **American English** for every new visitor, and English is th
 
 | | Language | Letters | Highlights |
 |---|---|---|---|
-| Aa | **English (American)** | all 26 letters A–Z | Classic phonics with short-vowel sounds: A apple, B bear, C cat … X fox, Y yo-yo, Z zebra. Each letter says its name and its word in a natural voice ("B! B is for bear.") |
+| Aa | **English (American)** | all 26 letters A–Z | Classic phonics with short-vowel sounds: A apple, B bear, C cat … X fox, Y yo-yo, Z zebra. Each letter says its name, its real sound, then its word in a natural voice ("B … /b/ … is for bear") |
 | א | **Hebrew (עברית)** | all 22 letters | Words with full nikud (אַרְיֵה, בַּיִת, גָּמָל, דָּג…), right-to-left text, final letters (ף ץ) handled |
 | Α | **Greek (Ελληνικά)** | all 24 letters | Monotonic accents (αστέρι, βάρκα, γάτα, δέντρο…), final sigma ς |
 | ก | **Thai (ภาษาไทย)** | 21 classic consonants | The traditional ก ไก่, ข ไข่, ค ควาย… rhyme, Thai digits ๑–๑๐ |
@@ -29,7 +29,7 @@ Each language also has word-builder words, numbers 1–10, 7 colors and 8 animal
 
 ## Four games and a sticker book
 
-1. **Letter & Sound Factory**: letter friends with blinking eyes. Tap one and it dances, says its name and an example word, its picture pops up, and you earn a star.
+1. **Letter & Sound Factory**: letter friends with blinking eyes. Tap one and it dances, says its name, its sound and "is for <word>" (other languages add "which means <English word>"), its picture pops up, and you earn a star.
 2. **Word Builder Monsters**: bouncing letter monsters. Tap or drag them into the glowing slots. Each tile says its letter, and a finished word gets confetti, is spoken aloud and earns stars. A tile in the wrong slot gently bounces back. Hebrew fills from right to left, and Thai uses whole-syllable tiles so vowel and tone marks never break apart.
 3. **Listen & Pop Bubble Hunt**: hear a word and pop the matching picture bubble. Wrong taps only giggle and wiggle. After two wrong taps the word is replayed and the right bubble glows.
 4. **Rainbow Sound Stage** (free play): a rainbow xylophone for numbers 1–10 (each bar plays a note and says the number), plus color and animal boards.
@@ -39,7 +39,7 @@ Each language also has word-builder words, numbers 1–10, 7 colors and 8 animal
 ## Parent notes
 
 - **Parent Info button** (top right, two people): shows transliterations, letter sounds (e.g. "/a/ as in apple") and English meanings, so you can read along and model the pronunciation.
-- **English voice:** natural pre-recorded clips. Only one clip ever plays at a time: a new tap or a screen change stops the previous one. Isolated letter sounds ("kuh", "sss") are not spoken because they sound robotic; Parent Info shows them instead (e.g. "/a/ as in apple"). If a clip can't play, the game falls back to the device voice, preferring natural/neural English voices.
+- **English voice:** natural pre-recorded clips. Only one clip ever plays at a time: a new tap or a screen change stops the previous one. Letter sounds are real recorded phonemes (Open Letter Sounds, CC0) played by the Sound button and in every letter tap; Parent Info also shows them in writing (e.g. "/a/ as in apple", plus IPA). If a clip can't play, the game falls back to the device voice, preferring natural/neural English voices.
 - **Hebrew, Greek, Thai, Spanish:** each word, letter name, syllable sound-out and number plays its native-speaker clip, in order, with the same one-clip-at-a-time rule. The sound-out badge still pops up so a parent can read along.
 - **Fallback (no clip / offline):** the game only speaks with a voice in the right language (`he-IL`, `el-GR`, `th-TH`, `es-ES`/`es-MX`), at a slow, kid-friendly rate. If your device has no voice for a language, it never uses a wrong-language voice. Instead a bouncing **sound-out badge** shows the pronunciation (e.g. "ar-YEH") with a chime, so you can say it together. Voices for Thai, Hebrew and Greek can be added in your OS speech settings.
 - Respects **reduced-motion** settings. Every tap target is at least 64 px, and the layout fits phones, tablets and desktops in portrait and landscape.
