@@ -118,7 +118,18 @@ const noHScroll = (page) => page.evaluate(() => document.documentElement.scrollW
   check(t && t.on === 1, `private mode: trail still fills (${JSON.stringify(t)})`);
   const anim = await page.evaluate(() => getComputedStyle(document.querySelector('.spot .pic')).animationName);
   check(anim === 'none', `reduced motion: picture pop disabled (${anim})`);
+  check(await page.evaluate(() => document.querySelectorAll('#fx .sparkle').length) === 0, 'reduced motion: no tap sparkles');
   check(errs.length === 0, 'private mode: no errors ' + errs.join(' | '));
+  await ctx.close();
+}
+
+// 3b. tap feedback: pressing a game button sparkles at the finger (and never with reduced motion: covered above + smoke)
+{
+  const { ctx, page } = await open({ width: 390, height: 844 });
+  await page.evaluate(() => window.LPW.goMode('letters'));
+  await page.locator('.lcard').nth(3).tap();
+  const n = await page.evaluate(() => document.querySelectorAll('#fx .sparkle').length);
+  check(n >= 5, `tap feedback: stars burst at the finger (${n})`);
   await ctx.close();
 }
 

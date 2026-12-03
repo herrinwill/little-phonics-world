@@ -2813,6 +2813,11 @@ window.ART = window.ART || {};
   /* Boot */
   document.getElementById('homeBtn').innerHTML = ICON.home;
   document.getElementById('homeBtn').addEventListener('click', function () { try { SFX.tap(); } catch (e) { /* ignore */ } go('home'); });
+  /* Clear tap feedback: a small burst of colored stars right under the finger on any game button (none with reduced motion). */
+  screen.addEventListener('pointerdown', function (e) {
+    var b = e.target && e.target.closest && e.target.closest('button');
+    if (b && e.isPrimary !== false) C.sparkle(e.clientX, e.clientY, 5);
+  });
   document.getElementById('parentBtn').innerHTML = ICON.parent;
   document.getElementById('parentBtn').addEventListener('click', function () { setParent(!ST.parent); try { SFX.tap(); } catch (e) { /* ignore */ } });
   if (typeof ST.lang !== 'string' || !LPW_DATA[ST.lang]) { ST.lang = 'en'; C.save(); }
