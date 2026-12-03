@@ -500,6 +500,28 @@ body.parent-on #credits .parent-tools{display:block}
 .enline .mean.speaking{outline:4px solid var(--c,#ffcf3f);outline-offset:2px;border-radius:8px}
 @keyframes speakpulse{from{transform:scale(1)}to{transform:scale(1.07)}}
 @media (prefers-reduced-motion:reduce){.lbtn.speaking{animation:none}}
+/* Round 2: soft screen fade, livelier picture pop, rainbow trail of found letters, Hoot's proud flap. */
+#screen.enter{animation:screenIn .32s ease-out}
+@keyframes screenIn{from{opacity:0}to{opacity:1}}
+.spot .pic{animation:picPop .7s cubic-bezier(.3,1.6,.5,1)}
+@keyframes picPop{0%{transform:scale(.2) rotate(-12deg);opacity:0}55%{transform:scale(1.15) rotate(5deg);opacity:1}75%{transform:scale(.95) rotate(-2deg)}100%{transform:none}}
+.trail{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:-4px auto 10px;padding:6px 12px;max-width:min(100%,620px);
+  background:#fff;border-radius:999px;box-shadow:var(--shadow)}
+.trail .dot{width:14px;height:14px;border-radius:50%;background:#e6e1f5;box-shadow:inset 0 2px 0 rgba(0,0,0,.08)}
+.trail .dot.on{background:var(--c);box-shadow:0 0 0 2px #fff,0 0 0 4px var(--c)}
+.trail .dot.found{animation:dotFound .6s cubic-bezier(.3,1.8,.5,1)}
+@keyframes dotFound{0%{transform:scale(.3)}60%{transform:scale(1.7)}100%{transform:scale(1)}}
+.trail.complete{background:linear-gradient(90deg,#ffe3ec,#fff1d6,#fffbd0,#e1fbe9,#e0efff,#efe4ff);animation:trailGlow 1.6s ease-in-out infinite alternate}
+@keyframes trailGlow{from{box-shadow:var(--shadow)}to{box-shadow:0 0 0 4px #ffcf3f,var(--shadow)}}
+@media (max-width:480px){.trail{gap:4px;padding:5px 8px}.trail .dot{width:10px;height:10px}}
+.buddy .b-wing-l{transform-box:fill-box;transform-origin:80% 15%}
+.buddy.proud .bwrap{animation:bHop 1.4s cubic-bezier(.3,1.4,.5,1)}
+.buddy.proud .b-wing-r{animation:bFlapR .22s ease-in-out 6 alternate}
+.buddy.proud .b-wing-l{animation:bFlapL .22s ease-in-out 6 alternate}
+@keyframes bHop{0%,100%{transform:none}20%{transform:translateY(-18px) scale(1.05)}40%{transform:translateY(0) scale(1.08,.92)}60%{transform:translateY(-12px)}80%{transform:translateY(0)}}
+@keyframes bFlapR{from{transform:rotate(0)}to{transform:rotate(-38deg)}}
+@keyframes bFlapL{from{transform:rotate(0)}to{transform:rotate(38deg)}}
+@media (prefers-reduced-motion:reduce){#screen.enter,.spot .pic,.trail .dot.found,.trail.complete,.buddy.proud .bwrap,.buddy.proud .b-wing-r,.buddy.proud .b-wing-l{animation:none!important}}
 
 </style>
 </head>
@@ -1928,7 +1950,7 @@ window.ART = window.ART || {};
   /* ---- look & feel ---- */
   function anim(cls, ms) {
     if (!btn) return;
-    ['dance', 'tilt', 'spin', 'wave'].forEach(function (c) { btn.classList.remove(c); });
+    ['dance', 'tilt', 'spin', 'wave', 'proud'].forEach(function (c) { btn.classList.remove(c); });
     void btn.offsetWidth;
     btn.classList.add(cls);
     clearTimeout(animT);
@@ -2015,7 +2037,7 @@ window.ART = window.ART || {};
   }
   function sticker(key) {
     if (!on()) return;
-    anim('dance', 1000);
+    anim('proud', 1400); /* happy hop + both wings flapping */
     burst(true);
     if (!C.reduced()) C.confetti(30);
     request(key && DATA[key] ? key : pick('sticker'), { maxRuns: 1, maxWait: 8000 });
@@ -2150,10 +2172,30 @@ window.ART = window.ART || {};
         b.addEventListener('click', function () { tapLetter(b, L, D, col); });
         grid.appendChild(b);
       });
+      root.appendChild(trail(D, seen));
       wrap.appendChild(grid); wrap.appendChild(spot);
       root.appendChild(wrap);
     }
   };
+
+  /* Rainbow trail: one dot per letter in this language, filled in its rainbow color once found (saved progress).
+     Picture-only, so a non-reader can see how many letter friends are left; complete = rainbow shimmer. */
+  function trail(D, seen) {
+    var t = C.el('div', { class: 'trail' + (seen.length >= D.letters.length ? ' complete' : ''), id: 'trail', role: 'img' });
+    D.letters.forEach(function (L, i) {
+      t.appendChild(C.el('span', { class: 'dot' + (seen.indexOf(L.ch) >= 0 ? ' on' : ''), style: '--c:' + C.COLORS[i % C.COLORS.length], 'data-i': i }));
+    });
+    t.setAttribute('aria-label', 'Letters found: ' + seen.length + ' of ' + D.letters.length);
+    return t;
+  }
+  function markTrail(D, i, seenN) {
+    var t = document.getElementById('trail'); if (!t) return false;
+    var d = t.querySelector('.dot[data-i="' + i + '"]');
+    if (d) { d.classList.add('on'); C.restart(d, 'found'); }
+    t.setAttribute('aria-label', 'Letters found: ' + seenN + ' of ' + D.letters.length);
+    if (seenN >= D.letters.length && !t.classList.contains('complete')) { t.classList.add('complete'); return true; }
+    return false;
+  }
 
   /* ---- clip entries for one letter (null = no clip / cannot play here) ---- */
   function enClip(k) { return window.CLIPS && CLIPS.has(k) ? { key: k, src: CLIPS.src(k), lang: 'en' } : null; }
@@ -2211,6 +2253,23 @@ window.ART = window.ART || {};
     if (t) t.classList.add('speaking');
   }
   window.LPWLetters.cue = cue;
+  /* A big button pressed on its own glows while its clip plays, then stops (also stops if Hoot starts talking). */
+  var ownT = null;
+  function ownGlow(part) {
+    clearTimeout(ownT);
+    if (!window.CLIPS) return;
+    cue(part);
+    var spot = document.getElementById('spot'), t0 = Date.now();
+    var el = spot && spot.querySelector('#btn' + part.charAt(0).toUpperCase() + part.slice(1));
+    (function watch() {
+      ownT = setTimeout(function () {
+        if (!el || !el.isConnected || !el.classList.contains('speaking')) return;
+        var k = (CLIPS.state().key || '');
+        if ((Date.now() - t0 > 350 && !CLIPS.busy()) || k.indexOf('buddy/') === 0 || Date.now() - t0 > 15000) el.classList.remove('speaking');
+        else watch();
+      }, 150);
+    })();
+  }
   function cued(seq) {
     seq.forEach(function (e, i) {
       var k = String(e.key), p = i === 0 ? 'name' : k.indexOf('sound/') === 0 ? 'sound' : k.indexOf('means/') === 0 ? 'means' : 'word';
@@ -2269,14 +2328,19 @@ window.ART = window.ART || {};
       (sm && sm.ipa ? ' · IPA <b>/' + C.esc(sm.ipa) + '/</b>' : '') + (ok ? '' : ' · (no recorded sound yet: the English explanation plays instead)') + '<br>' +
       (en ? 'Say it together: “' + C.esc(L.name) + ' … ' + C.esc(L.snd.split(' ')[0]) + ' … is for ' + C.esc(L.word) + '!”' :
         C.esc(L.word) + ' = <i>' + C.esc(L.tr) + '</i> — “' + C.esc(L.en) + '” · Sound clips are the consonant said with “a” (Thai: as Thai children say it).') + '</div>';
-    var on = function (id, fn) { var b = document.getElementById(id); if (b) b.addEventListener('click', function (e) { e.stopPropagation(); try { SFX.tap(); } catch (x) { /* ignore */ } cue(null); fn(D, L); }); };
+    var on = function (id, fn) { var b = document.getElementById(id); if (b) b.addEventListener('click', function (e) { e.stopPropagation(); try { SFX.tap(); } catch (x) { /* ignore */ } cue(null); fn(D, L); ownGlow(id.slice(3).toLowerCase()); }); };
     on('btnSound', playSound); on('btnName', playName); on('btnWord', playWord); on('btnExplain', sayExplain);
     playTap(D, L);
     C.addStar(btnEl);
     C.progress('letters', L.ch);
     /* Every 5th new letter: Hoot dances and cheers once the whole "B … /b/ … is for bear" flow has finished. */
     var seenN = (((C.ST.prog[D.code] || {}).letters) || []).length;
-    if (isNew && seenN % 5 === 0) C.buddy('cheer', { maxRuns: 1, maxWait: 16000 });
+    var all = markTrail(D, +btnEl.getAttribute('data-i'), seenN);
+    if (isNew && all) {
+      /* Every letter in this language found: big confetti and Hoot's proud cheer once the letter's own flow ends. */
+      if (!C.reduced()) setTimeout(function () { C.confetti(70); }, 400);
+      C.buddy('sticker');
+    } else if (isNew && seenN % 5 === 0) C.buddy('cheer', { maxRuns: 1, maxWait: 16000 });
     if (window.innerWidth <= 900 && spot.scrollIntoView) {
       try { spot.scrollIntoView({ behavior: C.reduced() ? 'auto' : 'smooth', block: 'nearest' }); } catch (e) { /* ignore */ }
     }
@@ -2740,6 +2804,7 @@ window.ART = window.ART || {};
       if (window.console) console.warn('render failed', e);
       renderHome(screen); mode = 'home';
     }
+    C.restart(screen, 'enter'); /* soft fade-in between screens (opacity only; CSS skips it for reduced motion) */
     window.scrollTo(0, 0);
     try { if (window.BUDDY) BUDDY.nav(mode, prev); } catch (e) { /* ignore */ }
     return mode;

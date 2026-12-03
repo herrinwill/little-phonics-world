@@ -52,10 +52,30 @@
         b.addEventListener('click', function () { tapLetter(b, L, D, col); });
         grid.appendChild(b);
       });
+      root.appendChild(trail(D, seen));
       wrap.appendChild(grid); wrap.appendChild(spot);
       root.appendChild(wrap);
     }
   };
+
+  /* Rainbow trail: one dot per letter in this language, filled in its rainbow color once found (saved progress).
+     Picture-only, so a non-reader can see how many letter friends are left; complete = rainbow shimmer. */
+  function trail(D, seen) {
+    var t = C.el('div', { class: 'trail' + (seen.length >= D.letters.length ? ' complete' : ''), id: 'trail', role: 'img' });
+    D.letters.forEach(function (L, i) {
+      t.appendChild(C.el('span', { class: 'dot' + (seen.indexOf(L.ch) >= 0 ? ' on' : ''), style: '--c:' + C.COLORS[i % C.COLORS.length], 'data-i': i }));
+    });
+    t.setAttribute('aria-label', 'Letters found: ' + seen.length + ' of ' + D.letters.length);
+    return t;
+  }
+  function markTrail(D, i, seenN) {
+    var t = document.getElementById('trail'); if (!t) return false;
+    var d = t.querySelector('.dot[data-i="' + i + '"]');
+    if (d) { d.classList.add('on'); C.restart(d, 'found'); }
+    t.setAttribute('aria-label', 'Letters found: ' + seenN + ' of ' + D.letters.length);
+    if (seenN >= D.letters.length && !t.classList.contains('complete')) { t.classList.add('complete'); return true; }
+    return false;
+  }
 
   /* ---- clip entries for one letter (null = no clip / cannot play here) ---- */
   function enClip(k) { return window.CLIPS && CLIPS.has(k) ? { key: k, src: CLIPS.src(k), lang: 'en' } : null; }
@@ -113,6 +133,23 @@
     if (t) t.classList.add('speaking');
   }
   window.LPWLetters.cue = cue;
+  /* A big button pressed on its own glows while its clip plays, then stops (also stops if Hoot starts talking). */
+  var ownT = null;
+  function ownGlow(part) {
+    clearTimeout(ownT);
+    if (!window.CLIPS) return;
+    cue(part);
+    var spot = document.getElementById('spot'), t0 = Date.now();
+    var el = spot && spot.querySelector('#btn' + part.charAt(0).toUpperCase() + part.slice(1));
+    (function watch() {
+      ownT = setTimeout(function () {
+        if (!el || !el.isConnected || !el.classList.contains('speaking')) return;
+        var k = (CLIPS.state().key || '');
+        if ((Date.now() - t0 > 350 && !CLIPS.busy()) || k.indexOf('buddy/') === 0 || Date.now() - t0 > 15000) el.classList.remove('speaking');
+        else watch();
+      }, 150);
+    })();
+  }
   function cued(seq) {
     seq.forEach(function (e, i) {
       var k = String(e.key), p = i === 0 ? 'name' : k.indexOf('sound/') === 0 ? 'sound' : k.indexOf('means/') === 0 ? 'means' : 'word';
@@ -171,14 +208,19 @@
       (sm && sm.ipa ? ' · IPA <b>/' + C.esc(sm.ipa) + '/</b>' : '') + (ok ? '' : ' · (no recorded sound yet: the English explanation plays instead)') + '<br>' +
       (en ? 'Say it together: “' + C.esc(L.name) + ' … ' + C.esc(L.snd.split(' ')[0]) + ' … is for ' + C.esc(L.word) + '!”' :
         C.esc(L.word) + ' = <i>' + C.esc(L.tr) + '</i> — “' + C.esc(L.en) + '” · Sound clips are the consonant said with “a” (Thai: as Thai children say it).') + '</div>';
-    var on = function (id, fn) { var b = document.getElementById(id); if (b) b.addEventListener('click', function (e) { e.stopPropagation(); try { SFX.tap(); } catch (x) { /* ignore */ } cue(null); fn(D, L); }); };
+    var on = function (id, fn) { var b = document.getElementById(id); if (b) b.addEventListener('click', function (e) { e.stopPropagation(); try { SFX.tap(); } catch (x) { /* ignore */ } cue(null); fn(D, L); ownGlow(id.slice(3).toLowerCase()); }); };
     on('btnSound', playSound); on('btnName', playName); on('btnWord', playWord); on('btnExplain', sayExplain);
     playTap(D, L);
     C.addStar(btnEl);
     C.progress('letters', L.ch);
     /* Every 5th new letter: Hoot dances and cheers once the whole "B … /b/ … is for bear" flow has finished. */
     var seenN = (((C.ST.prog[D.code] || {}).letters) || []).length;
-    if (isNew && seenN % 5 === 0) C.buddy('cheer', { maxRuns: 1, maxWait: 16000 });
+    var all = markTrail(D, +btnEl.getAttribute('data-i'), seenN);
+    if (isNew && all) {
+      /* Every letter in this language found: big confetti and Hoot's proud cheer once the letter's own flow ends. */
+      if (!C.reduced()) setTimeout(function () { C.confetti(70); }, 400);
+      C.buddy('sticker');
+    } else if (isNew && seenN % 5 === 0) C.buddy('cheer', { maxRuns: 1, maxWait: 16000 });
     if (window.innerWidth <= 900 && spot.scrollIntoView) {
       try { spot.scrollIntoView({ behavior: C.reduced() ? 'auto' : 'smooth', block: 'nearest' }); } catch (e) { /* ignore */ }
     }

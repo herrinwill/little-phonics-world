@@ -52,7 +52,7 @@
   /* ---- look & feel ---- */
   function anim(cls, ms) {
     if (!btn) return;
-    ['dance', 'tilt', 'spin', 'wave'].forEach(function (c) { btn.classList.remove(c); });
+    ['dance', 'tilt', 'spin', 'wave', 'proud'].forEach(function (c) { btn.classList.remove(c); });
     void btn.offsetWidth;
     btn.classList.add(cls);
     clearTimeout(animT);
@@ -139,7 +139,7 @@
   }
   function sticker(key) {
     if (!on()) return;
-    anim('dance', 1000);
+    anim('proud', 1400); /* happy hop + both wings flapping */
     burst(true);
     if (!C.reduced()) C.confetti(30);
     request(key && DATA[key] ? key : pick('sticker'), { maxRuns: 1, maxWait: 8000 });

@@ -75,6 +75,7 @@
       if (window.console) console.warn('render failed', e);
       renderHome(screen); mode = 'home';
     }
+    C.restart(screen, 'enter'); /* soft fade-in between screens (opacity only; CSS skips it for reduced motion) */
     window.scrollTo(0, 0);
     try { if (window.BUDDY) BUDDY.nav(mode, prev); } catch (e) { /* ignore */ }
     return mode;
