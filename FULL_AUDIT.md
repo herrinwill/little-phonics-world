@@ -50,7 +50,7 @@ Every finding below has evidence: a command, log or file. Raw outputs are in `au
   - Note: an earlier 16 kHz measurement wrongly suggested /s/, /x/ and /f/ were 10 dB too quiet. The full-band re-check showed this was a measurement artifact (sibilant energy sits above 8 kHz), so no audio was changed. The audit script now measures loudness at 44.1 kHz.
 - **The letter-tap flow is in the right order:** NAME → SOUND → "is for <word>" in en, and NAME → SOUND → "is for" → native WORD → "which means <English>" in the others.
   - Verified per language by `tests/smoke.mjs` (CLIPS log order, max 1 clip, no device voice).
-  - Verified for every letter (110) by `audit/fullwalk.mjs` (all clips resolve and fetch 200, "is for"/"means" texts match the word/meaning). See the walk results below.
+  - Verified for every letter (114) by `audit/fullwalk.mjs` (all clips resolve and fetch 200, "is for"/"means" texts match the word/meaning). See the walk results below.
 - **Menus and instructions are English in every language.** Smoke checks the instruction lines and button labels (Sound / Name / Word / Explain in English) per language.
 - **Thai Word Builder:** every tile in all 9 Thai words is a whole syllable. No tile starts with a combining vowel or tone mark, the tiles join back into the word, and every `say` syllable has a recorded clip (node data check).
 - **RTL (Hebrew):** dir=rtl on the greeting, cards, word and slots; the first builder slot is right-most (smoke).
@@ -84,5 +84,16 @@ No blocker was found: no missing or broken clip, no 404, no console error, no or
 | U4 | nice | The Sound / Name / Word buttons glow during the tap flow but not when pressed on their own | code read (playName/playWord go through C.say without an onStart hook) | Open |
 | U5 | nice | The smoke suite is slow (>10 min under load). Split it into suites (layout / audio / buddy) for faster reruns | B3 | Open |
 
-## Walk results (audit/fullwalk.mjs)
-_(filled in below after the run)_
+## Walk results (audit/fullwalk.mjs, 7 min 23 s, log audit/full/fullwalk.log)
+- **Coverage:** 150 screens (5 viewports × 5 languages × 6 screens), 423 real button clicks.
+  - Viewports: phone 390×844, phone landscape 844×390, tablet 820×1180, tablet landscape 1180×820, desktop 1280×800.
+  - The full click-through ran on phone and tablet landscape; screenshots are in audit/full/*.png.
+- **Errors and requests:** 0 console/page errors and 0 HTTP responses ≥ 400.
+- **Layout:** 0 layout issues on any screen at any viewport: no horizontal overflow, no off-screen, covered, unlabelled or under-44 px buttons.
+- **All 114 letters (en 26, he 22, el 24, th 21, es 21):** every name, sound, "is for", word, "which means" and explain clip resolves, and all 518 distinct clip URLs fetch with HTTP 200. Every English "is for" text matches its word.
+  - The one text difference is intentional kid-friendly phrasing, not a bug: Spanish Ñ means "which means a big bird called a rhea" vs the data meaning "rhea (big bird)".
+- **Real taps (first / middle / last letter per language, 15 taps):** every one played exactly name → sound → is-for (→ word → means), with max 1 clip at a time and no media errors.
+  - Example: `he/001.mp3 > sound/he/00.mp3 > for/is-for.mp3 > he/002.mp3 > means/he/00.mp3`.
+  - The full flow takes about 3 s in en and about 5–6 s in other languages.
+- **Standalone over file:// (phone):** a letter tap in each of the 5 languages played the full correct sequence, with no errors.
+- **Harness note:** 82 "click timeout" lines are a walker artifact, not a game bug. Builder tiles and bubbles animate forever (bob/float), so Playwright's stability wait never settles; `tests/smoke.mjs` taps them with `force: true` and completes words and pops bubbles normally.

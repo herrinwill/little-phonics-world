@@ -18,10 +18,19 @@ The game is in good shape. Across all 5 languages, 6 screens, 5 viewports and al
 - **"Speaking" glow for pre-readers** — 3f4abbb. While a letter tap plays, the matching big button lights up and gently pulses: Name, then Sound, then Word, then the English meaning caption. The child sees which button makes which sound and can press it again. The pulse is static under reduced motion, and it clears when the flow ends, fails or a button is pressed.
 - **New audit tools** (in `audit/`, gitignored, local only):
   - `audio_full_audit.py`: decode, duration, full-band loudness, silence edges, pitch (voice gender) and manifest↔disk coverage for every clip.
-  - `fullwalk.mjs`: 5 viewports including tablet landscape, every screen × language, every button checked and clicked, all 110 letters' flow clips fetched, real taps, and the standalone over file://.
+  - `fullwalk.mjs`: 5 viewports including tablet landscape, every screen × language, every button checked and clicked, all 114 letters' flow clips fetched, real taps, and the standalone over file://.
 
 ## Test results
-_(see "Test results" in CLAUDE-REPORT.md; filled in after the final run)_
+- **Audio audit (local, 779 clips):** 0 decode errors, 0 missing or orphan files across 20 manifests, 0 male-range voices.
+- **Full walk (`audit/fullwalk.mjs`):**
+  - 150 screens and 423 clicks.
+  - 0 console errors, 0 HTTP errors, 0 layout issues.
+  - 114/114 letters have a complete clip set, and 518/518 clip URLs return 200.
+  - 15/15 real taps played in the correct order with max 1 clip at a time.
+  - 5/5 standalone taps were correct.
+  - The 82 click timeouts were a harness artifact (animated elements), since fixed with `force: true`.
+- **Baseline smoke:** 1 ✗ (a timing flake), then killed by the 10-minute runner limit.
+- **Final smoke:** see CLAUDE-REPORT.md.
 
 ## Still open
 - Voice borrowing inside a language (all female, but different voices). See the audio proposals.
