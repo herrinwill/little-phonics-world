@@ -30,7 +30,7 @@ The game is in good shape. Across all 5 languages, 6 screens, 5 viewports and al
   - 5/5 standalone taps were correct.
   - The 82 click timeouts were a harness artifact (animated elements), since fixed with `force: true`.
 - **Baseline smoke:** 1 ✗ (a timing flake), then killed by the 10-minute runner limit.
-- **Final smoke:** see CLAUDE-REPORT.md.
+- **Final smoke** (`node build.mjs && node tests/smoke.mjs`, after all changes): **ALL SMOKE CHECKS PASSED**, 0 ✗, exit 0, 9 min 47 s. This covers both builds × 4 viewports × 5 languages × 4 modes plus the audio, Buddy, persistence and new glow-order checks.
 
 ## Still open
 - Voice borrowing inside a language (all female, but different voices). See the audio proposals.
