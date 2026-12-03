@@ -104,17 +104,34 @@
     }
     return seq;
   }
+  /* Visual cue for pre-readers: while each part of the tap flow plays, the matching big button glows
+     (NAME -> Name, SOUND -> Sound, "is for" + WORD -> Word, "which means" -> the English meaning caption). */
+  function cue(part) {
+    var spot = document.getElementById('spot'); if (!spot) return;
+    Array.prototype.forEach.call(spot.querySelectorAll('.speaking'), function (x) { x.classList.remove('speaking'); });
+    var t = part && spot.querySelector(part === 'means' ? '.enline .mean' : '#btn' + part.charAt(0).toUpperCase() + part.slice(1));
+    if (t) t.classList.add('speaking');
+  }
+  window.LPWLetters.cue = cue;
+  function cued(seq) {
+    seq.forEach(function (e, i) {
+      var k = String(e.key), p = i === 0 ? 'name' : k.indexOf('sound/') === 0 ? 'sound' : k.indexOf('means/') === 0 ? 'means' : 'word';
+      e.onStart = function () { cue(p); };
+    });
+    return seq;
+  }
   function playTap(D, L) {
     var seq = tapSeq(D, L);
     if (!seq) return sayNameWord(D, L);
+    cued(seq);
     var s = soundEntry(D, L);
     badge(D, L, L.nameTr + (s ? ' … ' + L.snd.split(' ')[0] : '') + ' … ' +
       (D.code === 'en' ? 'is for ' + L.word : 'is for ' + L.tr + ' … which means ' + L.en));
     var go = function (list) {
       CLIPS.run(list, function (i) {
         if (list[i] && list[i].extra && i + 1 < list.length) go(list.slice(i + 1)); /* skip a failed "is for" / "means" clip */
-        else if (!(list[i] && list[i].extra)) sayNameWord(D, L);
-      });
+        else { cue(null); if (!(list[i] && list[i].extra)) sayNameWord(D, L); }
+      }, function () { cue(null); });
     };
     go(seq);
   }
@@ -154,7 +171,7 @@
       (sm && sm.ipa ? ' · IPA <b>/' + C.esc(sm.ipa) + '/</b>' : '') + (ok ? '' : ' · (no recorded sound yet: the English explanation plays instead)') + '<br>' +
       (en ? 'Say it together: “' + C.esc(L.name) + ' … ' + C.esc(L.snd.split(' ')[0]) + ' … is for ' + C.esc(L.word) + '!”' :
         C.esc(L.word) + ' = <i>' + C.esc(L.tr) + '</i> — “' + C.esc(L.en) + '” · Sound clips are the consonant said with “a” (Thai: as Thai children say it).') + '</div>';
-    var on = function (id, fn) { var b = document.getElementById(id); if (b) b.addEventListener('click', function (e) { e.stopPropagation(); try { SFX.tap(); } catch (x) { /* ignore */ } fn(D, L); }); };
+    var on = function (id, fn) { var b = document.getElementById(id); if (b) b.addEventListener('click', function (e) { e.stopPropagation(); try { SFX.tap(); } catch (x) { /* ignore */ } cue(null); fn(D, L); }); };
     on('btnSound', playSound); on('btnName', playName); on('btnWord', playWord); on('btnExplain', sayExplain);
     playTap(D, L);
     C.addStar(btnEl);

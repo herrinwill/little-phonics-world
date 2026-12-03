@@ -113,7 +113,7 @@
     return t;
   }
 
-  /* Play entries [{key, src, lang}] in order through the shared element.
+  /* Play entries [{key, src, lang, onStart?}] in order through the shared element (onStart: visual cue as a clip begins).
      onFail(i) if entry i cannot play (error / rejected); onDone() after the last one ends. Errors are handled quietly. */
   function run(entries, onFail, onDone) {
     stopAll();
@@ -135,6 +135,7 @@
       var e = entries[i];
       if (e.pause && !e.paused) { e.paused = true; later(function () { if (my === token) step(); }, e.pause); return; }
       cur = e; if (e.buddy) { blog.push(e.key); if (blog.length > 100) blog.shift(); } else { log.push(e.key); if (log.length > 300) log.shift(); }
+      if (e.onStart) { try { e.onStart(e); } catch (x) { /* ignore: visual cue only */ } }
       a.onended = function () { if (my !== token) return; i++; step(); };
       a.onerror = function () { fail(); };
       try {

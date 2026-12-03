@@ -495,6 +495,11 @@ body.parent-on #credits .parent-tools{display:block}
   .slots{max-width:100%;gap:6px;padding:10px 6px}
   .slot,.th .slot{flex:0 1 auto;min-width:40px}
 }
+/* Letter-tap flow cue: the button (or English meaning) for the part that is speaking right now glows. */
+.lbtn.speaking{background:#fff3b0;box-shadow:0 0 0 5px var(--c,#ffcf3f),var(--shadow);animation:speakpulse .6s ease-in-out infinite alternate}
+.enline .mean.speaking{outline:4px solid var(--c,#ffcf3f);outline-offset:2px;border-radius:8px}
+@keyframes speakpulse{from{transform:scale(1)}to{transform:scale(1.07)}}
+@media (prefers-reduced-motion:reduce){.lbtn.speaking{animation:none}}
 
 </style>
 </head>
@@ -1442,7 +1447,7 @@ window.ART = window.ART || {};
     return t;
   }
 
-  /* Play entries [{key, src, lang}] in order through the shared element.
+  /* Play entries [{key, src, lang, onStart?}] in order through the shared element (onStart: visual cue as a clip begins).
      onFail(i) if entry i cannot play (error / rejected); onDone() after the last one ends. Errors are handled quietly. */
   function run(entries, onFail, onDone) {
     stopAll();
@@ -1464,6 +1469,7 @@ window.ART = window.ART || {};
       var e = entries[i];
       if (e.pause && !e.paused) { e.paused = true; later(function () { if (my === token) step(); }, e.pause); return; }
       cur = e; if (e.buddy) { blog.push(e.key); if (blog.length > 100) blog.shift(); } else { log.push(e.key); if (log.length > 300) log.shift(); }
+      if (e.onStart) { try { e.onStart(e); } catch (x) { /* ignore: visual cue only */ } }
       a.onended = function () { if (my !== token) return; i++; step(); };
       a.onerror = function () { fail(); };
       try {
@@ -2196,17 +2202,34 @@ window.ART = window.ART || {};
     }
     return seq;
   }
+  /* Visual cue for pre-readers: while each part of the tap flow plays, the matching big button glows
+     (NAME -> Name, SOUND -> Sound, "is for" + WORD -> Word, "which means" -> the English meaning caption). */
+  function cue(part) {
+    var spot = document.getElementById('spot'); if (!spot) return;
+    Array.prototype.forEach.call(spot.querySelectorAll('.speaking'), function (x) { x.classList.remove('speaking'); });
+    var t = part && spot.querySelector(part === 'means' ? '.enline .mean' : '#btn' + part.charAt(0).toUpperCase() + part.slice(1));
+    if (t) t.classList.add('speaking');
+  }
+  window.LPWLetters.cue = cue;
+  function cued(seq) {
+    seq.forEach(function (e, i) {
+      var k = String(e.key), p = i === 0 ? 'name' : k.indexOf('sound/') === 0 ? 'sound' : k.indexOf('means/') === 0 ? 'means' : 'word';
+      e.onStart = function () { cue(p); };
+    });
+    return seq;
+  }
   function playTap(D, L) {
     var seq = tapSeq(D, L);
     if (!seq) return sayNameWord(D, L);
+    cued(seq);
     var s = soundEntry(D, L);
     badge(D, L, L.nameTr + (s ? ' … ' + L.snd.split(' ')[0] : '') + ' … ' +
       (D.code === 'en' ? 'is for ' + L.word : 'is for ' + L.tr + ' … which means ' + L.en));
     var go = function (list) {
       CLIPS.run(list, function (i) {
         if (list[i] && list[i].extra && i + 1 < list.length) go(list.slice(i + 1)); /* skip a failed "is for" / "means" clip */
-        else if (!(list[i] && list[i].extra)) sayNameWord(D, L);
-      });
+        else { cue(null); if (!(list[i] && list[i].extra)) sayNameWord(D, L); }
+      }, function () { cue(null); });
     };
     go(seq);
   }
@@ -2246,7 +2269,7 @@ window.ART = window.ART || {};
       (sm && sm.ipa ? ' · IPA <b>/' + C.esc(sm.ipa) + '/</b>' : '') + (ok ? '' : ' · (no recorded sound yet: the English explanation plays instead)') + '<br>' +
       (en ? 'Say it together: “' + C.esc(L.name) + ' … ' + C.esc(L.snd.split(' ')[0]) + ' … is for ' + C.esc(L.word) + '!”' :
         C.esc(L.word) + ' = <i>' + C.esc(L.tr) + '</i> — “' + C.esc(L.en) + '” · Sound clips are the consonant said with “a” (Thai: as Thai children say it).') + '</div>';
-    var on = function (id, fn) { var b = document.getElementById(id); if (b) b.addEventListener('click', function (e) { e.stopPropagation(); try { SFX.tap(); } catch (x) { /* ignore */ } fn(D, L); }); };
+    var on = function (id, fn) { var b = document.getElementById(id); if (b) b.addEventListener('click', function (e) { e.stopPropagation(); try { SFX.tap(); } catch (x) { /* ignore */ } cue(null); fn(D, L); }); };
     on('btnSound', playSound); on('btnName', playName); on('btnWord', playWord); on('btnExplain', sayExplain);
     playTap(D, L);
     C.addStar(btnEl);
