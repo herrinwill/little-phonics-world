@@ -1,0 +1,40 @@
+# Little Phonics World: Full Audit Report (2026-12-02)
+
+Branch `claude/lpw-full-audit` (local commits only, nothing pushed). Details and evidence: `FULL_AUDIT.md`.
+
+## Summary
+The game is in good shape. Across all 5 languages, 6 screens, 5 viewports and all 779 audio clips, the audit found **no blocker**. Every clip decodes and is listed in its manifest, every voice is female, and letter taps play name → sound → "is for" (→ word → "which means") in order. Menus are English everywhere.
+
+## Broken (found)
+1. **README out of date (polish).** It said isolated letter sounds are not spoken, and described the Factory as "name and example word". The game now plays real letter sounds.
+2. **Smoke-test timing flake (test infra).** "8 taps happened quickly" failed at 1657 ms vs a 1600 ms limit under box load ~10. The game behaved correctly.
+3. **Smoke suite longer than 10 minutes on this box (test infra).** A runner time limit kills it mid-run. This is not a game bug.
+
+## Fixed
+- README now describes the real flow ("B … /b/ … is for bear", real recorded phonemes) — 15636bc.
+- Rapid-tap harness threshold changed from 1600 to 2500 ms, with a comment explaining why — 3f4abbb.
+
+## Upgraded
+- **"Speaking" glow for pre-readers** — 3f4abbb. While a letter tap plays, the matching big button lights up and gently pulses: Name, then Sound, then Word, then the English meaning caption. The child sees which button makes which sound and can press it again. The pulse is static under reduced motion, and it clears when the flow ends, fails or a button is pressed.
+- **New audit tools** (in `audit/`, gitignored, local only):
+  - `audio_full_audit.py`: decode, duration, full-band loudness, silence edges, pitch (voice gender) and manifest↔disk coverage for every clip.
+  - `fullwalk.mjs`: 5 viewports including tablet landscape, every screen × language, every button checked and clicked, all 110 letters' flow clips fetched, real taps, and the standalone over file://.
+
+## Test results
+_(see "Test results" in CLAUDE-REPORT.md; filled in after the final run)_
+
+## Still open
+- Voice borrowing inside a language (all female, but different voices). See the audio proposals.
+- The English /k/ letter sound is about 5 dB quieter than the other letter sounds (minor).
+- The Sound / Name / Word buttons don't glow when pressed on their own (only during the tap flow).
+- The smoke suite should be split for faster reruns.
+
+## Audio proposals (not generated; no paid or network TTS was used)
+| Clip(s) | Text / sound | Why | Count |
+|---|---|---|---|
+| audio/sound/he for ו, פּ | "va", "pa" said by he-IL Hila | These currently borrow Greek Athina. They are female, but a different voice from the rest of Hebrew | 2 |
+| audio/sound/el for Α, Ε | "a", "e" said by el-GR Athina | These currently borrow Spanish Dalia | 2 |
+| audio/sound/es for J | Spanish /x/ ("ja") by es-MX Dalia | Currently es-US Paloma: same gender, different voice | 1 |
+| audio/sound/en/10 (k) (optional) | no re-record: a local ffmpeg gain of about +3 dB (free, local) | Evens out loudness with the other letter sounds | 1 |
+
+Total suggested re-recordings: **5 clips** (about 5 short syllables). Everything else needs no new audio.

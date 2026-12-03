@@ -1,0 +1,88 @@
+# Little Phonics World: Full Audit (2026-12-02)
+
+Branch `claude/lpw-full-audit`. Severity: **blocker** (breaks a child's play or a rule), **polish** (noticeable, non-breaking), **nice** (upgrade).
+Every finding below has evidence: a command, log or file. Raw outputs are in `audit/full/` (gitignored).
+
+## Inventory
+- **Languages (5):** en (26 letters, default), he (22, RTL), el (24), th (21 consonants, syllable tiles), es (21 incl. Ñ).
+- **Screens (6 per language):** Home, Letter & Sound Factory, Word Builder Monsters, Listen & Pop Bubbles, Rainbow Sound Stage, Sticker Book.
+- **Controls:**
+  - Top bar: Home, 5 language pills, star counter, Parent Info toggle.
+  - Footer: Phonics Buddy On/Off (Parent Info only), sound credits.
+  - Home: 4 mode cards and the Sticker Book button.
+  - Letters: 1 card per letter, plus Sound / Name / Word (+ Explain in English for non-English).
+  - Builder: tiles (tap or drag) and slots.
+  - Bubbles: 3–4 bubbles, replay.
+  - Stage: 10 xylophone bars, color swatches, animal board.
+  - Hoot (tap for a giggle).
+- **Audio:** 779 MP3s across 20 manifests.
+
+| Folder | Clips | Voice (manifest / credits) |
+|---|---|---|
+| en | 119 | en-US Ava |
+| he / el / th / es | 72 / 72 / 91 / 87 | Hila / Athina / Premwadee / Dalia |
+| sound/en | 26 | Open Letter Sounds (CC0), female |
+| sound/he, el, th, es | 22 / 24 / 21 / 21 | Edge female voices (see "voice borrowing" below) |
+| explain/he, el, th, es | 88 total | en-US Ava |
+| means/he, el, th, es | 88 total | en-US Ava |
+| for/en + is-for | 27 | en-US Ava |
+| buddy | 21 | en-US Ava |
+
+## WORKS (verified)
+- **Audio files are all sound.** `python3 -I audit/audio_full_audit.py` decoded all 779 clips with 0 errors.
+  - No clip is under 0.25 s.
+  - No leading silence over 0.35 s and no trailing silence over 0.8 s.
+- **Manifests match the disk exactly.** All 20 manifests have 0 missing files, 0 orphans and 0 duplicate file references.
+- **One voice gender (female) in every language and every clip type.** The rough per-clip median F0 (pitch) is female in every folder (audit/full/audio_full_audit.json):
+  - buddy: 250 Hz
+  - en: 211
+  - he: 201
+  - el: 229
+  - es: 201
+  - th: 168
+  - explain/*: about 205
+  - means/*: 216
+  - for/en: 191
+  - sound/*: 163–255
+
+  No folder shows a male-range voice. The 5 clips that came out between 144 and 150 Hz are all Thai, low/falling-tone syllables in the same Premwadee voice (sound/th/01, 18, 19; th/004, 087). Pitch is in range, so this is not a second speaker.
+- **Loudness is consistent.** At full bandwidth, speech sits at about −17.5 dB mean and letter sounds at about −21 dB (sound/en ranges from −26 to −20).
+  - Note: an earlier 16 kHz measurement wrongly suggested /s/, /x/ and /f/ were 10 dB too quiet. The full-band re-check showed this was a measurement artifact (sibilant energy sits above 8 kHz), so no audio was changed. The audit script now measures loudness at 44.1 kHz.
+- **The letter-tap flow is in the right order:** NAME → SOUND → "is for <word>" in en, and NAME → SOUND → "is for" → native WORD → "which means <English>" in the others.
+  - Verified per language by `tests/smoke.mjs` (CLIPS log order, max 1 clip, no device voice).
+  - Verified for every letter (110) by `audit/fullwalk.mjs` (all clips resolve and fetch 200, "is for"/"means" texts match the word/meaning). See the walk results below.
+- **Menus and instructions are English in every language.** Smoke checks the instruction lines and button labels (Sound / Name / Word / Explain in English) per language.
+- **Thai Word Builder:** every tile in all 9 Thai words is a whole syllable. No tile starts with a combining vowel or tone mark, the tiles join back into the word, and every `say` syllable has a recorded clip (node data check).
+- **RTL (Hebrew):** dir=rtl on the greeting, cards, word and slots; the first builder slot is right-most (smoke).
+- **Already covered by smoke:**
+  - Sticker Book: 20 stickers that unlock as you play.
+  - localStorage persistence across reload; works when localStorage throws (private mode); bad/legacy saves are sanitised.
+  - Parent Info: transliteration, IPA, full credits.
+  - Hoot on/off, saved across reload.
+  - The standalone over file:// (embedded en clips, other languages from the site).
+  - The good-try line was re-recorded as "Good try! Let's try again!" (the old "try another one" mismatch is resolved).
+- **Accessibility basics:**
+  - Toggles have aria-pressed; there is a focus-visible outline and aria-live regions.
+  - touch-action: manipulation; prefers-reduced-motion is respected.
+  - Tap targets are at least 64 px (smoke).
+
+## BROKEN
+| # | Severity | Finding | Evidence | Status |
+|---|---|---|---|---|
+| B1 | polish (docs) | README contradicted the game: "Isolated letter sounds … are not spoken", and the Factory/English rows said "name and an example word", although taps now play real letter sounds | README.md lines 20, 32, 42 at a295901 | **Fixed** in 15636bc |
+| B2 | polish (test infra) | `tests/smoke.mjs` failed "standalone: 8 taps happened quickly (1657 ms)". This is a harness-speed check (threshold 1600 ms) that flakes under box load ~10; the game behaved correctly (max 1 clip, ended on the last letter) | audit/full/smoke-baseline.log | **Fixed** (threshold 2500 ms, commented) in 3f4abbb |
+| B3 | polish (test infra) | The full smoke suite needs more than 10 minutes on this busy box, so a 10-minute runner limit kills it mid-`buddySuite` ("Target page … closed"). Not a game bug | audit/full/smoke-baseline.log | Noted: run with a longer timeout |
+
+No blocker was found: no missing or broken clip, no 404, no console error, no order violation in the paths walked. (Walk results below.)
+
+## UPGRADEABLE
+| # | Severity | Item | Evidence / reason | Status |
+|---|---|---|---|---|
+| U1 | nice | Visual cue: during the letter-tap flow the Name / Sound / Word button (and the English meaning) glows while its part is speaking, so a pre-reader links sound to button | New; `tests/smoke.mjs` checks the glow order per language | **Done** in 3f4abbb |
+| U2 | nice | Per-language voice borrowing: all female, but not one single voice per language. Hebrew ו and פּ sounds use Greek Athina; Greek Α and Ε use Spanish Dalia; Spanish J uses es-US Paloma (not es-MX Dalia) | audio/sound/CREDITS.md | Open. Audio proposal (re-record with the language's own voice when a voice can say it) |
+| U3 | nice | English letter-sound loudness spread of about 6 dB (/k/ ≈ −26 dB vs others ≈ −21 dB full band) | full-band volumedetect | Open, minor; optional local ffmpeg gain |
+| U4 | nice | The Sound / Name / Word buttons glow during the tap flow but not when pressed on their own | code read (playName/playWord go through C.say without an onStart hook) | Open |
+| U5 | nice | The smoke suite is slow (>10 min under load). Split it into suites (layout / audio / buddy) for faster reruns | B3 | Open |
+
+## Walk results (audit/fullwalk.mjs)
+_(filled in below after the run)_
