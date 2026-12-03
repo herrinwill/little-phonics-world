@@ -97,3 +97,29 @@ No blocker was found: no missing or broken clip, no 404, no console error, no or
   - The full flow takes about 3 s in en and about 5–6 s in other languages.
 - **Standalone over file:// (phone):** a letter tap in each of the 5 languages played the full correct sequence, with no errors.
 - **Harness note:** 82 "click timeout" lines are a walker artifact, not a game bug. Builder tiles and bubbles animate forever (bob/float), so Playwright's stability wait never settles; `tests/smoke.mjs` taps them with `force: true` and completes words and pops bubbles normally.
+
+---
+
+# Round 2: kid-friendly upgrade pass (2026-12-02)
+
+## Open items closed
+| # | Item | Change | Evidence |
+|---|---|---|---|
+| U3 | English /k/ letter sound quiet | `audio/sound/en/10.mp3`: local ffmpeg `volume=3.5dB` + limiter. Mean −26.0 → −23.6 dB (+2.4 dB), peak −1.5 dB (no clipping). Same file name and manifest; original kept at audit/full/orig-r2/10.mp3 | volumedetect before/after; tests/round2.mjs "/k/ clip loads" |
+| U4 | Buttons glow only during the tap flow | Sound / Name / Word / Explain pressed on their own glow while their clip plays, then stop (also when Hoot starts) | tests/round2.mjs (3 glow checks + "second press moves the glow") |
+
+## New upgrades (ages 4+)
+- **Rainbow trail of found letters** (Letter & Sound Factory).
+  - One dot per letter in the current language, which fills in that letter's rainbow color once found.
+  - It is picture-only; the aria-label "Letters found: N of M" is there for parents and screen readers.
+  - Progress is saved in the existing `prog[lang].letters`, so it persists across reloads and works in private mode.
+- **Find-them-all celebration.** When the last letter is found, the trail shimmers, 70 confetti pieces fall, and Hoot does a proud hop and wing-flap, then says an existing sticker-group line.
+- **Hoot "proud" reaction:** a hop plus both wings flapping, used for sticker unlocks and completions. It reuses the existing 21 lines and existing no-repeat `pick()`; Hoot never scolds, and it respects Buddy On/Off.
+- **Tap feedback:** a 5-star burst under the finger on every game button.
+- **Livelier spotlight picture pop** (spin-bounce) and a **soft opacity fade** between screens.
+  - The fade is opacity-only on purpose: a transform would break the fixed sticker toast.
+- **Reduced motion:** every new animation is disabled, and the tap sparkles are suppressed (tested).
+- **Size:** the standalone grew by about 5 KB (well under the +300 KB budget).
+
+## Round 2 harness note
+- My round 1 edit that added `force: true` to `audit/fullwalk.mjs` accidentally commented out its `.catch()`, so the round 2 walk crashed on a forced click on an off-screen card. That was a harness bug, not a game bug, and it is now fixed: scroll into view first, then click. The round 1 walk ran before that edit, so its results stand.

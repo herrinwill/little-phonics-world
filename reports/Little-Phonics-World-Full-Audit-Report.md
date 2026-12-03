@@ -47,3 +47,30 @@ The game is in good shape. Across all 5 languages, 6 screens, 5 viewports and al
 | audio/sound/en/10 (k) (optional) | no re-record: a local ffmpeg gain of about +3 dB (free, local) | Evens out loudness with the other letter sounds | 1 |
 
 Total suggested re-recordings: **5 clips** (about 5 short syllables). Everything else needs no new audio.
+
+---
+
+## Round 2: kid-friendly upgrade pass (2026-12-02)
+
+### Closed from round 1
+- **English /k/ letter sound is louder:** +2.4 dB mean, from a local ffmpeg gain plus a limiter (peak −1.5 dB, no clipping). The file name and manifest are unchanged — 297da84.
+- **Sound / Name / Word / Explain glow when pressed on their own,** and stop when their clip ends — 7cd7ea5.
+
+### Upgraded
+- **Rainbow trail** (7cd7ea5): a row of dots, one per letter, that fill with color as letters are found. It needs no reading, is saved per language, and works in private mode.
+- **Find-them-all moment** (7cd7ea5): the trail shimmers, confetti falls, and Hoot hops, flaps both wings and cheers using an existing clip.
+- **Hoot's proud hop and wing-flap** on sticker unlocks (7cd7ea5).
+- **Livelier picture pop and a soft fade between screens** (7cd7ea5).
+- **Tap sparkles** under the finger on every game button (4aab310).
+- **Reduced motion:** everything new is turned off.
+- **Size:** the standalone is about 5 KB bigger.
+
+### Round 2 tests
+- `tests/round2.mjs` (new, 37 checks): 37 passed, 0 failed.
+- Full walk: 150 screens, 505/505 clicks, 0 console errors, 0 HTTP errors, 114/114 letters complete (518/518 clip URLs), 15/15 real taps in the correct order with max 1 clip, 5/5 standalone taps correct.
+- Smoke: __SMOKE_R2__
+
+### Still open
+- 5 borrowed-voice letter sounds (see the audio proposals above). The /k/ item is now done.
+- Split the smoke suite for faster reruns.
+- Hebrew builder tiles show plain letters without nikud. This is intentional and documented, but nikud could be shown on the tiles in future.

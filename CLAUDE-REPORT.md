@@ -9,7 +9,18 @@ Local commits only (no push/merge/PR). Audit: `FULL_AUDIT.md`. Report: `reports/
 - `3f4abbb` Letter tap: Name / Sound / Word buttons (and the English meaning) glow in step with the voice; smoke test for it; rapid-tap harness threshold 1600 → 2500 ms
 - `96bd034`, `fb211ce`, + final: FULL_AUDIT.md, the report, this file
 
-## Top changes
+## Round 2 commits
+- `297da84` Audio: English /k/ letter sound +2.4 dB mean (local ffmpeg gain + limiter)
+- `7cd7ea5` Kid upgrades: rainbow trail of found letters, own-button glow, Hoot proud flap, softer screens (+ tests/round2.mjs)
+- `4aab310` Tap feedback: star burst under the finger
+- (final) docs + PDF
+
+## Round 2 test results
+- tests/round2.mjs: **37 passed, 0 failed**
+- Full walk: 150 screens, **505/505 clicks**, 0 console errors, 0 HTTP errors, 114/114 letters, 15/15 taps, 5/5 standalone
+- Smoke: __SMOKE_R2__
+
+## Top changes (round 1)
 1. No blockers found. All 779 clips decode, manifests match the disk exactly, every voice is female (pitch check), and the letter-tap order is correct.
 2. New "speaking" glow on the letter spotlight buttons during the tap flow (tested per language).
 3. README corrected. A load-sensitive smoke timing check was de-flaked.

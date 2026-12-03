@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Little Phonics World: Full Audit Report</title>
+<style>
+@page{size:Letter;margin:14mm}
+body{font-family:"Nunito","Segoe UI",Arial,sans-serif;color:#2b2350;font-size:13.5px;line-height:1.5}
+h1{font-size:30px;margin:0 0 4px;color:#6a4cf0}
+h2{font-size:19px;margin:20px 0 6px;padding:6px 12px;border-radius:12px;background:#f3eeff;color:#4b2fd0;break-after:avoid}
+.sub{color:#6b6390;margin:0 0 12px}
+.cards{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.card{flex:1 1 140px;border-radius:16px;padding:10px 12px;background:#fff7d6;border:2px solid #ffd84d}
+.card b{font-size:22px;display:block}
+.ok{background:#e1fbe9;border-color:#3ddc84}.fix{background:#e0efff;border-color:#4d96ff}.open{background:#ffe3ec;border-color:#ff5a8a}
+ul{margin:4px 0 4px 18px;padding:0}li{margin:3px 0}
+table{border-collapse:collapse;width:100%;font-size:12.5px}td,th{border:1px solid #ddd6f5;padding:5px 7px;text-align:left;vertical-align:top}th{background:#f3eeff}
+.shots{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;break-inside:avoid}
+figure{margin:0;text-align:center;font-size:11.5px;color:#6b6390}
+figure img{border-radius:12px;box-shadow:0 3px 10px rgba(43,35,80,.18);display:block;margin:0 auto 4px}
+.small{font-size:11.5px;color:#6b6390}
+.pb{break-before:page}
+</style></head><body>
+<h1>🌈 Little Phonics World: Full Audit Report</h1>
+<p class="sub">December 2, 2026 · branch <b>claude/lpw-full-audit</b> · local commits only (nothing pushed)</p>
+
+<div class="cards">
+  <div class="card ok"><b>0 blockers</b>Nothing that stops a child playing.</div>
+  <div class="card fix"><b>3 fixed</b>Two in round 1, plus the quiet /k/ sound.</div>
+  <div class="card"><b>7 upgrades</b>New fun for 4-year-olds.</div>
+  <div class="card ok"><b>__SMOKE__</b>Big smoke test result.</div>
+</div>
+
+<h2>🔍 What we checked</h2>
+<ul>
+  <li><b>5 languages</b> (English, Hebrew, Greek, Thai, Spanish) × <b>6 screens</b> × <b>5 screen sizes</b> (phone, phone sideways, tablet, tablet sideways, desktop).</li>
+  <li><b>Every button</b> was tapped by a robot: __CLICKS__ taps on __SCREENS__ screens.</li>
+  <li><b>All 779 sound clips</b>: every one plays, none is silent, none is missing, and they all match their lists.</li>
+  <li><b>Every letter (114 of them)</b> says its <b>name → real sound → "is for …"</b>, plus <b>"which means …"</b> in the other languages. Always in that order, and always one voice at a time.</li>
+  <li><b>All voices are female</b> in every language. We checked the pitch of every clip.</li>
+</ul>
+
+<h2>🛠️ What was broken (and is now fixed)</h2>
+<table>
+<tr><th>Problem</th><th>How bad</th><th>Fixed?</th></tr>
+<tr><td>The README said letter sounds are never spoken, but they are.</td><td>Small (docs)</td><td>✅ Yes</td></tr>
+<tr><td>One test timed out when the computer was busy. The game itself was fine.</td><td>Small (test)</td><td>✅ Yes</td></tr>
+<tr><td>The English <b>/k/</b> letter sound was the quietest one.</td><td>Small</td><td>✅ Yes: +2.4 dB louder (free, done on this computer)</td></tr>
+</table>
+
+<h2>✨ What's new for kids</h2>
+<ul>
+  <li>🌟 <b>Speaking glow:</b> when a letter talks, the <b>Name</b>, <b>Sound</b> and <b>Word</b> buttons light up in turn, so kids can see which button makes which sound.</li>
+  <li>🔊 <b>Buttons glow on their own too:</b> press Sound, Name or Word and it glows while it talks.</li>
+  <li>🌈 <b>Rainbow trail:</b> a row of dots, one for each letter. Find a letter and its dot fills with color. No reading needed! It's saved on the device and even works in private browsing.</li>
+  <li>🎉 <b>Find them all:</b> when the last dot fills, the trail shimmers like a rainbow, confetti rains down and Hoot cheers.</li>
+  <li>🦉 <b>Proud Hoot:</b> Hoot does a happy hop and flaps both wings when you win a sticker.</li>
+  <li>💫 <b>Tap sparkles:</b> every tap makes a little burst of stars under your finger.</li>
+  <li>🖼️ <b>Bouncier pictures and gentle fades</b> between screens.</li>
+  <li>🧘 People who turn on "reduce motion" on their device get calm versions of everything.</li>
+</ul>
+
+<div class="shots">
+  <figure><img src="../screenshots/round2-phone-sound-glow.png" style="height:330px">Phone: the trail on top, and Sound glowing</figure>
+  <figure><img src="../screenshots/round2-tablet-land-complete.png" style="height:330px">Tablet: every Spanish letter found! 🎉</figure>
+</div>
+
+<h2 class="pb">📸 More screenshots</h2>
+<div class="shots">
+  <figure><img src="../screenshots/round2-phone-trail.png" style="height:300px">First letter found: one dot lit</figure>
+  <figure><img src="../audit/full/tablet-land-he-letters.png" style="height:300px">Hebrew, right-to-left, still perfect</figure>
+  <figure><img src="../audit/full/tablet-land-th-builder.png" style="height:300px">Thai syllable tiles stay whole</figure>
+</div>
+
+<h2>✅ Test results</h2>
+<table>
+<tr><th>Test</th><th>Result</th></tr>
+<tr><td>Round 2 upgrade checks (tests/round2.mjs)</td><td>__R2__</td></tr>
+<tr><td>Full walk (every screen and button, all letters)</td><td>__WALK__</td></tr>
+<tr><td>Big smoke test (tests/smoke.mjs, both builds)</td><td>__SMOKEROW__</td></tr>
+<tr><td>Audio check (779 clips)</td><td>0 broken, 0 missing, all female voices</td></tr>
+</table>
+
+<h2>📝 Still open</h2>
+<ul>
+  <li>5 letter sounds borrow a different female voice from a neighbor language (see below).</li>
+  <li>The big smoke test takes about 10 minutes on a busy computer. Splitting it up would make it faster.</li>
+</ul>
+
+<h2>🎙️ Audio ideas (not made: they would need new recordings)</h2>
+<table>
+<tr><th>Clip</th><th>What it should say</th><th>Why</th></tr>
+<tr><td>Hebrew ו, פּ sounds</td><td>"va", "pa" in the Hebrew voice (Hila)</td><td>They now use the Greek voice</td></tr>
+<tr><td>Greek Α, Ε sounds</td><td>"a", "e" in the Greek voice (Athina)</td><td>They now use the Spanish voice</td></tr>
+<tr><td>Spanish J sound</td><td>"ja" in the Mexican Spanish voice (Dalia)</td><td>It now uses a US Spanish voice</td></tr>
+</table>
+<p class="small">That's <b>5 short clips</b> in total. Everything else needs no new audio. No paid or online voice service was used for this work.</p>
+<p class="small">Commits: __SHAS__</p>
+</body></html>
