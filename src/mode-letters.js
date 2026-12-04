@@ -203,13 +203,15 @@
       (en ? '' : '<div class="enline" lang="en" dir="ltr"><b>' + C.esc(enName(D, L)) + '</b> — ' + C.esc(soundsLike(D, L)) + ' · <span ' + la(D) + '>' +
         C.esc(L.word) + '</span> (' + C.esc(L.tr) + ') <span class="mean">' + C.esc(L.en) + '</span></div>') +
       '<div class="lbtns">' + btn('btnSound', ICON.lSound, 'Sound') + btn('btnName', ICON.lName, 'Name') + btn('btnWord', ICON.lWord, 'Word') +
-      (en ? '' : btn('btnExplain', ICON.lExplain, 'Explain in English', 'explain')) + '</div>' +
+      (en ? '' : btn('btnExplain', ICON.lExplain, 'Explain in English', 'explain')) +
+      (window.LPWExtras ? btn('btnTrace', LPWExtras.ICON_TRACE, 'Trace', 'trace') : '') + '</div>' +
       '<div class="ptxt parent"><b>' + C.esc(L.nameTr) + '</b> · sound: <b>' + C.esc(L.snd) + '</b>' +
       (sm && sm.ipa ? ' · IPA <b>/' + C.esc(sm.ipa) + '/</b>' : '') + (ok ? '' : ' · (no recorded sound yet: the English explanation plays instead)') + '<br>' +
       (en ? 'Say it together: “' + C.esc(L.name) + ' … ' + C.esc(L.snd.split(' ')[0]) + ' … is for ' + C.esc(L.word) + '!”' :
         C.esc(L.word) + ' = <i>' + C.esc(L.tr) + '</i> — “' + C.esc(L.en) + '” · Sound clips are the consonant said with “a” (Thai: as Thai children say it).') + '</div>';
     var on = function (id, fn) { var b = document.getElementById(id); if (b) b.addEventListener('click', function (e) { e.stopPropagation(); try { SFX.tap(); } catch (x) { /* ignore */ } cue(null); fn(D, L); ownGlow(id.slice(3).toLowerCase()); }); };
     on('btnSound', playSound); on('btnName', playName); on('btnWord', playWord); on('btnExplain', sayExplain);
+    on('btnTrace', function (D, L) { LPWExtras.openTrace(D, L, function () { playTap(D, L); }); }); /* traced it: hear name -> sound -> is for again */
     playTap(D, L);
     C.addStar(btnEl);
     C.progress('letters', L.ch);

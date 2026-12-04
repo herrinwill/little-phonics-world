@@ -142,7 +142,7 @@ for (const vp of VIEWPORTS) {
     check((await stars()) >= s0 + 2, `${vp.name} ${lang} letters: stars increase (${s0} -> ${await stars()})`);
     check(await page.locator('#spot svg.pic').count() === 1, `${lang} letters: picture pops`);
     // Sound / Name / Word (+ Explain in English) buttons: present, visible, >= 64px, English labels.
-    const want = lang === 'en' ? ['btnSound', 'btnName', 'btnWord'] : ['btnSound', 'btnName', 'btnWord', 'btnExplain'];
+    const want = lang === 'en' ? ['btnSound', 'btnName', 'btnWord', 'btnTrace'] : ['btnSound', 'btnName', 'btnWord', 'btnExplain', 'btnTrace'];
     const lb = await page.evaluate(() => [...document.querySelectorAll('#spot .lbtn')].map((b) => {
       b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect();
       const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
@@ -151,7 +151,7 @@ for (const vp of VIEWPORTS) {
     check(lb.map((b) => b.id).join() === want.join(), `${vp.name} ${lang} letters: spotlight buttons ${want} (${lb.map((b) => b.id)})`);
     check(lb.every((b) => b.w >= 64 && b.h >= 64), `${vp.name} ${lang} letters: spotlight buttons >= 64px (${JSON.stringify(lb.map((b) => [b.id, b.w, b.h]))})`);
     check(lb.every((b) => b.top), `${vp.name} ${lang} letters: spotlight buttons not covered (${JSON.stringify(lb.filter((b) => !b.top).map((b) => b.id))})`);
-    check(lb.map((b) => b.label).join('|') === ['Sound', 'Name', 'Word', 'Explain in English'].slice(0, want.length).join('|'), `${lang} letters: button labels in English (${lb.map((b) => b.label)})`);
+    check(lb.map((b) => b.label).join('|') === (lang === 'en' ? ['Sound', 'Name', 'Word', 'Trace'] : ['Sound', 'Name', 'Word', 'Explain in English', 'Trace']).join('|'), `${lang} letters: button labels in English (${lb.map((b) => b.label)})`);
     if (lang !== 'en') {
       const line = await page.locator('#spot .enline').textContent().catch(() => '');
       check(/ — /.test(line) && /[A-Za-z]{3,}/.test(line) && (await page.locator('#spot .enline').isVisible()), `${vp.name} ${lang} letters: plain English line on the spotlight (${line})`);

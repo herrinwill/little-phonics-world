@@ -1,13 +1,13 @@
 /* Sound effects (Web Audio synth) + speech (Web Speech API) with a no-voice fallback badge. */
 (function () {
-  var ctx = null, master = null, muted = false;
+  var ctx = null, master = null, muted = false, calmOn = false;
   function ensure() {
     try {
       if (!ctx) {
         var AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return null;
         ctx = new AC();
-        master = ctx.createGain(); master.gain.value = 0.5; master.connect(ctx.destination);
+        master = ctx.createGain(); master.gain.value = calmOn ? 0.22 : 0.5; master.connect(ctx.destination);
       }
       if (ctx.state === 'suspended') ctx.resume().catch(function () {});
       return ctx;
@@ -32,6 +32,8 @@
   }
   var SCALE = [523.25, 587.33, 659.25, 698.46, 783.99, 880.0, 987.77, 1046.5, 1174.66, 1318.51];
   var S = window.SFX = {
+    /* Calm mode: softer sound effects (voices are unchanged). */
+    calm: function (on) { calmOn = !!on; if (master) master.gain.value = calmOn ? 0.22 : 0.5; },
     ensure: ensure,
     xylo: function (i) { var f = SCALE[i % SCALE.length]; tone(f, 0.9, 'sine', 0.35); tone(f * 4, 0.25, 'sine', 0.06); tone(f * 2.76, 0.4, 'triangle', 0.05); },
     chime: function () { [0, 4, 7, 12].forEach(function (s, i) { tone(1046.5 * Math.pow(2, s / 12), 0.5, 'sine', 0.18, i * 0.07); }); },

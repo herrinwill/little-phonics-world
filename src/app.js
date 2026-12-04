@@ -58,6 +58,8 @@
     var sb = C.el('button', { class: 'sticker-btn', 'data-mode': 'stickers', 'aria-label': 'Sticker Book' }, ICON.book + '<span>Sticker Book</span>' + ICON.jar(ST.stars).replace('<svg', '<svg style="width:46px;height:74px"'));
     sb.addEventListener('click', function () { try { SFX.tap(); } catch (e) { /* ignore */ } go('stickers'); });
     root.appendChild(sb);
+    /* Grown-ups page: a parent gate (press and hold 3 s), kept small and at the very bottom, away from the games. */
+    if (window.LPWExtras) { var gr = C.el('div', { class: 'gate-row' }); gr.appendChild(LPWExtras.gateButton()); root.appendChild(gr); }
   }
 
   function go(name) {
@@ -93,6 +95,7 @@
   document.getElementById('parentBtn').addEventListener('click', function () { setParent(!ST.parent); try { SFX.tap(); } catch (e) { /* ignore */ } });
   if (typeof ST.lang !== 'string' || !LPW_DATA[ST.lang]) { ST.lang = 'en'; C.save(); }
   setParent(ST.parent);
+  if (ST.calm) C.setCalm(true); /* saved Calm mode */
   C.renderStars();
   try { if (window.BUDDY) BUDDY.init(); } catch (e) { if (window.console) console.warn('buddy failed', e); }
   renderLangbar();
