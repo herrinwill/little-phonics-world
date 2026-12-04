@@ -48,7 +48,10 @@ const hdr = {}; readFileSync(join(dep, '_headers'), 'utf8').split('\n').filter((
 const BUILD = /var BUILD = '([^']+)'/.exec(sw)[1];
 let next = false; const log = [];
 const server = createServer((req, res) => {
-  let p = decodeURIComponent(new URL(req.url, 'http://x').pathname); if (p.endsWith('/')) p += 'index.html';
+  let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  // Like Cloudflare Pages: /index.html is a 308 redirect to / (the cached copy must not stay flagged 'redirected', or offline reloads fail).
+  if (p.endsWith('/index.html')) { log.push(p); res.writeHead(308, { Location: p.slice(0, -'index.html'.length) }); return res.end(); }
+  if (p.endsWith('/')) p += 'index.html';
   const f = normalize(join(dep, p)); log.push(p);
   if (!f.startsWith(dep) || !existsSync(f) || statSync(f).isDirectory()) { res.writeHead(404); return res.end(); }
   let body = readFileSync(f);
@@ -74,7 +77,7 @@ page.on('pageerror', (e) => errs.push(e.message));
 page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
 page.on('requestfailed', (r) => failed.push(r.url() + ' ' + (r.failure() || {}).errorText));
 ctx.on('request', (r) => { if (!r.url().startsWith(origin) && !r.url().startsWith('data:')) external.push(r.url()); });
-const resp = await page.goto(origin + '/index.html');
+const resp = await page.goto(origin + '/');
 check(resp.headers()['x-robots-tag'] === 'noindex, nofollow, noarchive', `served with X-Robots-Tag from _headers (${resp.headers()['x-robots-tag']})`);
 const cdp = await ctx.newCDPSession(page);
 const inst = await cdp.send('Page.getInstallabilityErrors').catch((e) => ({ err: e.message }));

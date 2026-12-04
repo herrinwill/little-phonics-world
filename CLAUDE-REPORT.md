@@ -64,3 +64,8 @@ See the "Still open" and "Audio proposals" sections of the report (5 proposed re
 
 ## Resume
 `NODE_PATH=/workspace/crypto-monster-rpg/node_modules node audit/fullwalk.mjs` (writes audit/full/fullwalk.log/json), then `node tests/smoke.mjs` with a timeout of at least 30 min.
+
+## Round 3 follow-up (orchestrator, 2026-12-04)
+- Live-link bug found after the first deploy: Cloudflare Pages answers /index.html with a 308 redirect to /, so the precached page was flagged "redirected" and Chrome refused it for an offline reload (net::ERR_FAILED). Fix in src/sw.js (store/serve a clean copy) + manifest start_url "./" (0f5247b).
+- tests/pwa.mjs server now mimics that 308; new tests/live-offline.mjs checks the deployed link (18/18 passed on https://lpw-test-9xqw3j.pages.dev/: 806 files cached, 0 installability errors, offline reload 200 from the service worker, letter flow in all 5 languages from the cache, stars kept, 0 errors).
+- After the fix: pwa 65/65, round3 48/48, round2 37/37.
