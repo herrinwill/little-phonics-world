@@ -4,7 +4,7 @@
   "ipa": "a",
   "class": "vowel",
   "carrier": "αστέρι",
-  "source": "Microsoft Edge neural voice es-MX-DaliaNeural (female; Spanish \"a\", same vowel)"
+  "source": "Microsoft Edge neural voice el-GR-AthinaNeural (female; \"a\" cut from Athina's own αστέρι, same voice as the rest of the language)"
  },
  "Ββ": {
   "file": "01.mp3",
@@ -32,7 +32,7 @@
   "ipa": "e",
   "class": "vowel",
   "carrier": "ελέφαντας",
-  "source": "Microsoft Edge neural voice es-MX-DaliaNeural (female; Spanish \"e\", same vowel)"
+  "source": "Microsoft Edge neural voice el-GR-AthinaNeural (female; \"e\" cut from Athina's own ένα, same voice as the rest of the language)"
  },
  "Ζζ": {
   "file": "05.mp3",
