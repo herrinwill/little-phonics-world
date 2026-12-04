@@ -1,3 +1,31 @@
+# CLAUDE-REPORT: Little Phonics World, branch `claude/lpw-full-audit`
+
+## Round 3 (2026-12-04): installable offline app + kid upgrades. Status: **DONE**
+
+### Commits (local only, after 93ffd4b, which is kept)
+- `f4c9edc` Installable offline app (PWA): manifest, service worker, icons, deploy/ staging folder
+- `53d33df` tests/pwa.mjs: offline + installability + install button + iPhone guide + update flow (65 checks)
+- `52d7cd2` Kid upgrades: letter tracing, Grown-ups page behind a hold-3-seconds gate, Calm mode (+ tests/round3.mjs)
+- `5480479` Round 3 docs (README, FULL_AUDIT, report, PDF source)
+- final: PDF + this report
+
+### Test results (sequential, Playwright 1.65.1 from /workspace/crypto-bros-3d/node_modules; the old crypto-monster-rpg node_modules is gone)
+- tests/round2.mjs: **37 passed, 0 failed**
+- tests/round3.mjs: **48 passed, 0 failed**
+- tests/pwa.mjs: **65 passed, 0 failed**. This includes a full offline playthrough of all 5 languages x every mode from the cache, 0 failed/external requests, and 0 installability errors in a real Chrome profile.
+- Full walk: 150 screens, **515 clicks**, 0 console errors, 0 HTTP errors, 114/114 letters (518/518 clip URLs return 200), 15/15 taps in order
+- tests/smoke.mjs: **ALL SMOKE CHECKS PASSED**, 0 failed, exit 0
+
+### Staging folder for deploy: /workspace/little-phonics-world/deploy/
+index.html (standalone + noindex meta + manifest/apple tags), audio/ (799 files: en, he, el, th, es, buddy, sound, explain, for, means; hard links, no extra disk), icons/ (icon-192, icon-512, icon-maskable-512, apple-touch-icon 180, favicon-32), manifest.webmanifest, sw.js (precaches all 806 files, 12.5 MB), _headers + robots.txt (byte-identical to /workspace/game-links/sites/lpw). Rebuild it with `node build.mjs`.
+
+### Still open
+- Real-device install check (iPhone Safari, Android Chrome) after deploy.
+- The 5 borrowed-voice letter sounds (waiting on Henry's yes).
+- Tracing stroke-order arrows (idea).
+
+---
+
 # CLAUDE-REPORT: full audit + upgrade (2026-12-02), branch `claude/lpw-full-audit`
 
 Status: **DONE** (open items are listed below).
