@@ -105,3 +105,14 @@ body.parent-on #credits .parent-tools{display:block}
 @keyframes bFlapR{from{transform:rotate(0)}to{transform:rotate(-38deg)}}
 @keyframes bFlapL{from{transform:rotate(0)}to{transform:rotate(38deg)}}
 @media (prefers-reduced-motion:reduce){#screen.enter,.spot .pic,.trail .dot.found,.trail.complete,.buddy.proud .bwrap,.buddy.proud .b-wing-r,.buddy.proud .b-wing-l{animation:none!important}}
+
+/* Upgrade pass 2026-12-04: in Listen & Pop Bubble Hunt, Hoot's speech bubble covered the sound-credits line
+   (desktop) and the credits plus the bottom game bubbles (tall phones). Only in that mode:
+   desktop moves the bubble beside Hoot at the bottom; tall portrait phones make it one line in the gap
+   between the game bubbles and the credits. Other modes are unchanged. */
+@media (min-width: 900px) and (min-height: 600px) {
+  body:has(#screen[data-mode="bubbles"]) .buddy-bubble{left:calc(var(--bgap) + var(--bsz) + 10px);right:auto;bottom:max(var(--bgap), env(safe-area-inset-bottom));transform-origin:0 100%;border-radius:22px 22px 22px 6px;max-width:min(420px, calc(100vw - var(--bsz) - 30px))}
+}
+@media (min-width: 360px) and (max-width: 480px) and (min-height: 760px) and (orientation: portrait) {
+  body:has(#screen[data-mode="bubbles"]) .buddy-bubble{left:6px;right:6px;max-width:none;white-space:nowrap;font-size:15px;padding:8px 8px;text-align:center;}
+}
