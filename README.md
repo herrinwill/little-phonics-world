@@ -11,6 +11,18 @@ It has **zero external dependencies**: no CDNs, web fonts or third-party request
 
 Tap the big picture buttons. Nothing has to be read, there are no timers and no lives, and a wrong tap only makes a giggle.
 
+## Install it like an app (works with no internet)
+
+The private test site build (`deploy/`, made by `node build.mjs`) is an installable app (PWA). Open it online once and it saves **every** file, including all 5 languages' voices (806 files, 12.5 MB). After that it plays with no internet at all. The home screen shows **"Works offline"** when it's ready.
+
+- **iPhone / iPad (Safari):** tap the **Install app** button for a picture guide, or tap **Share**, then **Add to Home Screen**, then **Add**.
+- **Android (Chrome):** tap **Install app**, or open the ⋮ menu and choose **Install app** / **Add to Home screen**.
+- **Windows / Mac (Chrome or Edge):** tap **Install app**, or click the install icon in the address bar.
+
+When a new version is ready, a small "New version ready — tap to update" note appears. It only switches once no voice is playing.
+
+**Grown-ups page:** on the home screen, press and **hold** "Grown-ups" for 3 seconds. It shows progress per language and has the settings: **Calm mode** (fewer animations, softer sounds), Phonics Buddy and Parent Info. **Trace:** every letter has a Trace button for tracing the letter with a finger.
+
 ## Five languages (American English is the default)
 
 The game starts in **American English** for every new visitor, and English is the first language button. Saved progress carries over between visits; if a saved language is missing or invalid, the game falls back to English.
@@ -69,6 +81,8 @@ tests/          headless-Chrome smoke tests (Playwright): index.html over a loca
 ```
 node build.mjs
 node tests/smoke.mjs        # screenshots go to screenshots/
+node tests/round2.mjs; node tests/round3.mjs; node tests/pwa.mjs   # upgrades, tracing/grown-ups, offline app
+# deploy/ = installable offline app: index.html (standalone + noindex + manifest), audio/ (hard links), icons/, manifest.webmanifest, sw.js, _headers, robots.txt
 ```
 
 A small test hook is exposed as `window.LPW` (`setLang(code)`, `goMode(name)`, `state()`, `audioState()`).

@@ -74,3 +74,27 @@ Total suggested re-recordings: **5 clips** (about 5 short syllables). Everything
 - 5 borrowed-voice letter sounds (see the audio proposals above). The /k/ item is now done.
 - Split the smoke suite for faster reruns.
 - Hebrew builder tiles show plain letters without nikud. This is intentional and documented, but nikud could be shown on the tiles in future.
+
+---
+
+## Round 3: installable offline app + kid upgrades (2026-12-04)
+
+### Installable offline app
+- `deploy/` is ready for the test site. It holds index.html (standalone + noindex), audio/ (all 5 languages, hard links), icons/, manifest.webmanifest, sw.js, and `_headers` + `robots.txt` (unchanged).
+- After one online visit, everything works with no internet, including the Hebrew, Greek, Thai and Spanish voices.
+- An "Install app" button uses the browser's prompt, or shows a picture guide on iPhone/iPad. It is hidden once the game is installed.
+- "Ready to play offline!" and the "Works offline" badge appear once the cache is full.
+- The update toast never cuts off a voice.
+
+### Kid upgrades
+- **Trace** every letter with a finger: a star, confetti and Hoot when done, then the letter says name → sound → is for again.
+- **Grown-ups page** (hold for 3 s): progress per language and settings.
+- **Calm mode.**
+
+### Round 3 tests
+See CLAUDE-REPORT.md for the final counts (round2, round3, pwa, full walk, smoke).
+
+### Still open
+- The 5 borrowed-voice letter sounds still wait on Henry's yes.
+- Tracing has no stroke-order arrows yet.
+- Real-device install checks (an actual iPhone and Android phone) are still to do after deploy. Headless Chrome cannot show the real install UI.

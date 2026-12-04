@@ -123,3 +123,38 @@ No blocker was found: no missing or broken clip, no 404, no console error, no or
 
 ## Round 2 harness note
 - My round 1 edit that added `force: true` to `audit/fullwalk.mjs` accidentally commented out its `.catch()`, so the round 2 walk crashed on a forced click on an off-screen card. That was a harness bug, not a game bug, and it is now fixed: scroll into view first, then click. The round 1 walk ran before that edit, so its results stand.
+
+---
+
+# Round 3: installable offline app (PWA) + kid upgrades (2026-12-04)
+
+## Verified before changes
+- **Staged site** (`/workspace/game-links/sites/lpw`, read only):
+  - `index.html` is a standalone build with `<meta name="robots" content="noindex, nofollow">` inserted at the top of `<head>`. It is an older build (09:51, from before 93ffd4b).
+  - `_headers` sets `X-Robots-Tag: noindex, nofollow, noarchive`, `Referrer-Policy: no-referrer` and `X-Content-Type-Options: nosniff`.
+  - `robots.txt` is `Disallow: /`.
+  - Its `audio/` file list is identical to the repo's.
+- **The standalone over http(s) already loads the he/el/th/es clips from `./audio/`** (same origin), not from the GitHub site. So a service-worker cache makes every language work offline.
+
+## Added
+- **`deploy/` staging folder** (built by `node build.mjs`, gitignored):
+  - index.html: the standalone + noindex meta + manifest/apple tags + `window.LPW_PWA`.
+  - audio/: 799 files, hard-linked, so no extra disk.
+  - icons/ (5 PNGs), manifest.webmanifest and sw.js.
+  - `_headers` and `robots.txt` copied byte-for-byte from the staged site.
+- **sw.js:**
+  - Precaches all 806 files (12.5 MB) into `lpw-<content hash>`.
+  - On activate it deletes old `lpw-` caches. An update waits for the page's SKIP_WAITING.
+  - Cache-first, with navigation falling back to index.html.
+  - Range requests get a 206 sliced from the cached full file.
+- **In-game PWA layer (src/pwa.js)**, active only in deploy/ over http(s):
+  - Offline progress, then "Ready to play offline!" and a "Works offline" badge.
+  - "Install app" button: the browser prompt, or a 3-step picture guide on iPhone/iPad. Hidden when installed.
+  - Update toast; the switch waits until no voice is playing.
+- **Kid upgrades:**
+  - Letter **tracing** (all 5 languages): on success, a star, confetti, a Hoot cheer and the name → sound → is-for replay.
+  - **Grown-ups page** behind a hold-3-seconds gate: progress per language plus settings.
+  - **Calm mode:** counts as reduced motion, with softer SFX.
+
+## Environment note
+- `/workspace/crypto-monster-rpg/node_modules` (the old Playwright location) is gone from the shared box; I didn't touch it. The tests now use Playwright 1.65.1 from `/workspace/crypto-bros-3d/node_modules`.
