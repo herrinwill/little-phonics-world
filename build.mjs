@@ -163,7 +163,7 @@ mkdirSync(join(dep, 'icons'));
 for (const f of iconFiles) copyFileSync(join(root, 'icons', f), join(dep, 'icons', f));
 const webmanifest = {
   name: 'Little Phonics World', short_name: 'Phonics', description: 'A joyful picture-first phonics game for little learners. Plays offline.',
-  id: './', start_url: './index.html', scope: './', display: 'standalone', orientation: 'any', lang: 'en', dir: 'ltr',
+  id: './', start_url: './', scope: './', display: 'standalone', orientation: 'any', lang: 'en', dir: 'ltr',
   background_color: '#eaf3ff', theme_color: '#7c5cff', categories: ['education', 'kids', 'games'],
   icons: [
     { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },

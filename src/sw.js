@@ -9,6 +9,16 @@ var BUILD = '@@BUILD@@';
 var CACHE = 'lpw-' + BUILD;
 var FILES = /*@@FILES@@*/[];
 
+/* Cloudflare Pages answers /index.html with a 308 redirect to /. fetch() follows it, and the cached copy is
+   flagged "redirected". Browsers refuse a redirected response for a page navigation, so offline reloads failed
+   on the live site. Store and serve a clean copy instead. */
+function cleanResponse(res) {
+  if (!res || !res.redirected) return Promise.resolve(res);
+  return res.blob().then(function (body) {
+    return new Response(body, { status: res.status, statusText: res.statusText, headers: res.headers });
+  });
+}
+
 self.addEventListener('install', function (event) {
   event.waitUntil(caches.open(CACHE).then(function (cache) {
     /* In chunks, skipping files already cached by an interrupted earlier attempt. */
@@ -21,7 +31,7 @@ self.addEventListener('install', function (event) {
           if (hit) return null;
           return fetch(new Request(f, { cache: 'reload' })).then(function (res) {
             if (!res.ok || res.status !== 200) throw new Error('precache ' + f + ' ' + res.status);
-            return cache.put(f, res);
+            return cleanResponse(res).then(function (c) { return cache.put(f, c); });
           });
         });
       })).then(next);
@@ -62,7 +72,7 @@ self.addEventListener('fetch', function (event) {
     var key = req.mode === 'navigate' ? null : url.pathname.replace(self.registration.scope.replace(self.location.origin, ''), './');
     if (req.mode === 'navigate') {
       return cache.match('./index.html').then(function (hit) {
-        return hit || fetch(req);
+        return hit ? cleanResponse(hit) : fetch(req);
       }).catch(function () { return cache.match('./index.html'); });
     }
     return cache.match(key || req, { ignoreSearch: true }).then(function (hit) {
