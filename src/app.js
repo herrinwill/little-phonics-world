@@ -58,6 +58,8 @@
     var sb = C.el('button', { class: 'sticker-btn', 'data-mode': 'stickers', 'aria-label': 'Sticker Book' }, ICON.book + '<span>Sticker Book</span>' + ICON.jar(ST.stars).replace('<svg', '<svg style="width:46px;height:74px"'));
     sb.addEventListener('click', function () { try { SFX.tap(); } catch (e) { /* ignore */ } go('stickers'); });
     root.appendChild(sb);
+    /* Grown-ups page: a parent gate (press and hold 3 s), kept small and at the very bottom, away from the games. */
+    if (window.LPWExtras) { var gr = C.el('div', { class: 'gate-row' }); gr.appendChild(LPWExtras.gateButton()); root.appendChild(gr); }
   }
 
   function go(name) {
@@ -75,6 +77,7 @@
       if (window.console) console.warn('render failed', e);
       renderHome(screen); mode = 'home';
     }
+    C.restart(screen, 'enter'); /* soft fade-in between screens (opacity only; CSS skips it for reduced motion) */
     window.scrollTo(0, 0);
     try { if (window.BUDDY) BUDDY.nav(mode, prev); } catch (e) { /* ignore */ }
     return mode;
@@ -83,10 +86,16 @@
   /* Boot */
   document.getElementById('homeBtn').innerHTML = ICON.home;
   document.getElementById('homeBtn').addEventListener('click', function () { try { SFX.tap(); } catch (e) { /* ignore */ } go('home'); });
+  /* Clear tap feedback: a small burst of colored stars right under the finger on any game button (none with reduced motion). */
+  screen.addEventListener('pointerdown', function (e) {
+    var b = e.target && e.target.closest && e.target.closest('button');
+    if (b && e.isPrimary !== false) C.sparkle(e.clientX, e.clientY, 5);
+  });
   document.getElementById('parentBtn').innerHTML = ICON.parent;
   document.getElementById('parentBtn').addEventListener('click', function () { setParent(!ST.parent); try { SFX.tap(); } catch (e) { /* ignore */ } });
   if (typeof ST.lang !== 'string' || !LPW_DATA[ST.lang]) { ST.lang = 'en'; C.save(); }
   setParent(ST.parent);
+  if (ST.calm) C.setCalm(true); /* saved Calm mode */
   C.renderStars();
   try { if (window.BUDDY) BUDDY.init(); } catch (e) { if (window.console) console.warn('buddy failed', e); }
   renderLangbar();

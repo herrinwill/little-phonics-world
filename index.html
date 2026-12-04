@@ -495,6 +495,102 @@ body.parent-on #credits .parent-tools{display:block}
   .slots{max-width:100%;gap:6px;padding:10px 6px}
   .slot,.th .slot{flex:0 1 auto;min-width:40px}
 }
+/* Letter-tap flow cue: the button (or English meaning) for the part that is speaking right now glows. */
+.lbtn.speaking{background:#fff3b0;box-shadow:0 0 0 5px var(--c,#ffcf3f),var(--shadow);animation:speakpulse .6s ease-in-out infinite alternate}
+.enline .mean.speaking{outline:4px solid var(--c,#ffcf3f);outline-offset:2px;border-radius:8px}
+@keyframes speakpulse{from{transform:scale(1)}to{transform:scale(1.07)}}
+@media (prefers-reduced-motion:reduce){.lbtn.speaking{animation:none}}
+/* Round 2: soft screen fade, livelier picture pop, rainbow trail of found letters, Hoot's proud flap. */
+#screen.enter{animation:screenIn .32s ease-out}
+@keyframes screenIn{from{opacity:0}to{opacity:1}}
+.spot .pic{animation:picPop .7s cubic-bezier(.3,1.6,.5,1)}
+@keyframes picPop{0%{transform:scale(.2) rotate(-12deg);opacity:0}55%{transform:scale(1.15) rotate(5deg);opacity:1}75%{transform:scale(.95) rotate(-2deg)}100%{transform:none}}
+.trail{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:-4px auto 10px;padding:6px 12px;max-width:min(100%,620px);
+  background:#fff;border-radius:999px;box-shadow:var(--shadow)}
+.trail .dot{width:14px;height:14px;border-radius:50%;background:#e6e1f5;box-shadow:inset 0 2px 0 rgba(0,0,0,.08)}
+.trail .dot.on{background:var(--c);box-shadow:0 0 0 2px #fff,0 0 0 4px var(--c)}
+.trail .dot.found{animation:dotFound .6s cubic-bezier(.3,1.8,.5,1)}
+@keyframes dotFound{0%{transform:scale(.3)}60%{transform:scale(1.7)}100%{transform:scale(1)}}
+.trail.complete{background:linear-gradient(90deg,#ffe3ec,#fff1d6,#fffbd0,#e1fbe9,#e0efff,#efe4ff);animation:trailGlow 1.6s ease-in-out infinite alternate}
+@keyframes trailGlow{from{box-shadow:var(--shadow)}to{box-shadow:0 0 0 4px #ffcf3f,var(--shadow)}}
+@media (max-width:480px){.trail{gap:4px;padding:5px 8px}.trail .dot{width:10px;height:10px}}
+.buddy .b-wing-l{transform-box:fill-box;transform-origin:80% 15%}
+.buddy.proud .bwrap{animation:bHop 1.4s cubic-bezier(.3,1.4,.5,1)}
+.buddy.proud .b-wing-r{animation:bFlapR .22s ease-in-out 6 alternate}
+.buddy.proud .b-wing-l{animation:bFlapL .22s ease-in-out 6 alternate}
+@keyframes bHop{0%,100%{transform:none}20%{transform:translateY(-18px) scale(1.05)}40%{transform:translateY(0) scale(1.08,.92)}60%{transform:translateY(-12px)}80%{transform:translateY(0)}}
+@keyframes bFlapR{from{transform:rotate(0)}to{transform:rotate(-38deg)}}
+@keyframes bFlapL{from{transform:rotate(0)}to{transform:rotate(38deg)}}
+@media (prefers-reduced-motion:reduce){#screen.enter,.spot .pic,.trail .dot.found,.trail.complete,.buddy.proud .bwrap,.buddy.proud .b-wing-r,.buddy.proud .b-wing-l{animation:none!important}}
+
+/* Upgrade pass 2026-12-04: in Listen & Pop Bubble Hunt, Hoot's speech bubble covered the sound-credits line
+   (desktop) and the credits plus the bottom game bubbles (tall phones). Only in that mode:
+   desktop moves the bubble beside Hoot at the bottom; tall portrait phones make it one line in the gap
+   between the game bubbles and the credits. Other modes are unchanged. */
+@media (min-width: 900px) and (min-height: 600px) {
+  body:has(#screen[data-mode="bubbles"]) .buddy-bubble{left:calc(var(--bgap) + var(--bsz) + 10px);right:auto;bottom:max(var(--bgap), env(safe-area-inset-bottom));transform-origin:0 100%;border-radius:22px 22px 22px 6px;max-width:min(420px, calc(100vw - var(--bsz) - 30px))}
+}
+@media (min-width: 360px) and (max-width: 480px) and (min-height: 760px) and (orientation: portrait) {
+  body:has(#screen[data-mode="bubbles"]) .buddy-bubble{left:6px;right:6px;max-width:none;white-space:nowrap;font-size:15px;padding:8px 8px;text-align:center;}
+}
+/* Round 3: installable app — Install button + "Works offline" badge (home bottom row), status/update toast, iOS guide. */
+.pwa-row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px;margin:18px auto 4px}
+.install-btn{min-height:var(--tap,64px);display:inline-flex;align-items:center;gap:10px;padding:8px 22px 8px 12px;border-radius:999px;
+  background:linear-gradient(135deg,#7c5cff,#4d96ff);color:#fff;font-weight:900;font-size:18px;box-shadow:var(--shadow)}
+.install-btn svg{width:40px;height:40px}
+.install-btn[hidden],.offline-badge[hidden]{display:none}
+.offline-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 14px 6px 8px;border-radius:999px;background:#fff;color:#1d7a46;font-weight:800;font-size:15px;box-shadow:var(--shadow)}
+.offline-badge svg{width:28px;height:28px}
+.pwa-toast{position:fixed;right:12px;bottom:12px;z-index:80;max-width:min(360px,calc(100vw - 110px));display:none;align-items:center;gap:8px;
+  padding:8px 14px 8px 8px;border-radius:18px;background:#2b2350;color:#fff;font-size:15px;box-shadow:0 8px 24px rgba(43,35,80,.35)}
+.pwa-toast.show{display:flex;animation:pop .45s cubic-bezier(.3,1.5,.5,1)}
+.pwa-toast.ok{background:#1d7a46}
+.pwa-toast svg{width:32px;height:32px;flex:none}
+.pwa-toast .pwa-update{display:flex;align-items:center;gap:8px;min-height:56px;color:#fff;font-size:16px;text-align:left}
+.pwa-guide{position:fixed;inset:0;z-index:90;background:rgba(43,35,80,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.pwa-guide .card{background:#fff;border-radius:28px;padding:20px 22px;max-width:440px;width:100%;box-shadow:0 18px 40px rgba(0,0,0,.3)}
+.pwa-guide h2{margin:0 0 10px;font-size:22px;color:#4b2fd0}
+.pwa-guide ol{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.pwa-guide li{display:flex;align-items:center;gap:14px;font-size:18px;line-height:1.3}
+.pwa-guide .pic{flex:none;width:72px;height:56px;display:flex;align-items:center;justify-content:center;background:#f3eeff;border-radius:16px}
+.pwa-guide .pic svg{width:48px;height:48px}.pwa-guide li:last-child .pic svg{width:66px}
+.pwa-close{margin-top:16px;width:100%;min-height:64px;border-radius:999px;background:#3ddc84;color:#fff;font-weight:900;font-size:20px}
+@media (prefers-reduced-motion:reduce){.pwa-toast.show{animation:none}}
+/* Round 3: tracing board, Grown-ups gate + page, Calm mode. */
+.lbtn.trace{background:#fff3d6}
+.trace-ov{position:fixed;inset:0;z-index:85;background:rgba(43,35,80,.5);display:flex;align-items:center;justify-content:center;padding:12px}
+.trace-card{background:#fff;border-radius:30px;padding:14px 16px 16px;box-shadow:0 18px 40px rgba(0,0,0,.3);display:flex;flex-direction:column;align-items:center;gap:10px;max-width:100%}
+.trace-title{font-weight:900;font-size:20px;color:#4b2fd0;text-align:center}
+.trace-wrap{border-radius:24px;background:#fbf9ff;box-shadow:inset 0 0 0 4px #e6e1f5;touch-action:none}
+.trace-wrap canvas{display:block;touch-action:none;cursor:crosshair}
+.trace-wrap.wiggle,.gate-btn.wiggle{animation:wiggle .5s ease-in-out}
+.trace-ov.won .trace-wrap{box-shadow:inset 0 0 0 6px #3ddc84,0 0 0 6px #ffcf3f}
+.trace-btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.tbtn{min-width:var(--tap,64px);min-height:var(--tap,64px);display:flex;align-items:center;gap:8px;padding:6px 18px 6px 10px;border-radius:999px;background:#f3eeff;font-weight:900;font-size:18px;color:#2b2350;box-shadow:var(--shadow)}
+.tbtn svg{width:40px;height:40px}.tbtn.done{background:#e1fbe9}
+.gate-row{display:flex;justify-content:center;margin:22px auto 0}
+.gate-btn{position:relative;min-height:var(--tap,64px);display:inline-flex;align-items:center;gap:10px;padding:6px 18px 6px 8px;border-radius:999px;background:#fff;color:#2b2350;box-shadow:var(--shadow);overflow:hidden;-webkit-touch-callout:none}
+.gate-btn svg{width:48px;height:48px;position:relative}
+.gate-btn .gl{display:flex;flex-direction:column;text-align:left;line-height:1.15;position:relative}.gate-btn small{font-size:13px;color:#6b6390;font-weight:700}
+.gate-btn .ring{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#d9ccff,#bfe3ff);border-radius:999px}
+.gate-btn.holding .ring{width:100%;transition:width 3s linear}
+.gu-intro{text-align:center;color:#6b6390;margin:0 0 12px}
+.gu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.gu-card{background:#fff;border-radius:22px;padding:12px 14px;box-shadow:var(--shadow)}
+.gu-card h2{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:18px}
+.gu-pill{width:34px;height:34px;border-radius:50%;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:900}
+.gu-card ul{list-style:none;margin:6px 0 0;padding:0;font-size:15px;display:grid;gap:2px}
+.trail.mini{box-shadow:none;background:#f6f3ff;margin:0;padding:5px 8px;gap:3px}.trail.mini .dot{width:9px;height:9px}
+.gu-total{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px 0 0;font-size:18px}.gu-total svg{width:36px;height:36px}
+.gu-h{text-align:center;margin:18px 0 8px}
+.gu-settings{display:grid;gap:10px;max-width:560px;margin:0 auto}
+.gu-toggle{min-height:var(--tap,64px);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 10px 8px 18px;border-radius:22px;background:#fff;box-shadow:var(--shadow);font-size:16px;font-weight:800;color:#2b2350;text-align:left}
+.gu-toggle b{min-width:64px;padding:8px 0;border-radius:999px;background:#3ddc84;color:#fff;text-align:center}
+.gu-toggle[aria-pressed=false] b{background:#c9c3e3}
+.gu-back{display:flex;align-items:center;gap:10px;margin:18px auto 0;min-height:var(--tap,64px);padding:6px 22px 6px 10px;border-radius:999px;background:#ffcf3f;font-weight:900;font-size:18px;color:#2b2350;box-shadow:var(--shadow)}
+.gu-back svg{width:44px;height:44px}
+body.calm *,body.calm *::before,body.calm *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){.gate-btn.holding .ring{transition:none}}
 
 </style>
 </head>
@@ -512,7 +608,7 @@ body.parent-on #credits .parent-tools{display:block}
   <div class="full"><b>Sound credits (Parent Info)</b>
     <ul>
       <li>English letter sounds: Open Letter Sounds by Purple Computer (github.com/purplecomputerorg/openlettersounds), CC0 1.0 (public domain). Female voice.</li>
-      <li>Spanish, Hebrew, Greek and Thai letter sounds and words: Microsoft Edge neural voices, all female (es-MX Dalia, he-IL Hila, el-GR Athina, th-TH Premwadee; es-US Paloma for Spanish J). A few sounds are borrowed from another of these female voices.</li>
+      <li>Spanish, Hebrew, Greek and Thai letter sounds and words: Microsoft Edge neural voices, all female (es-MX Dalia, he-IL Hila, el-GR Athina, th-TH Premwadee). Each language uses only its own voice.</li>
       <li>English words, names, explanations and Hoot the Phonics Buddy: Microsoft Edge neural voice en-US Ava (female).</li>
     </ul>
   </div>
@@ -1442,7 +1538,7 @@ window.ART = window.ART || {};
     return t;
   }
 
-  /* Play entries [{key, src, lang}] in order through the shared element.
+  /* Play entries [{key, src, lang, onStart?}] in order through the shared element (onStart: visual cue as a clip begins).
      onFail(i) if entry i cannot play (error / rejected); onDone() after the last one ends. Errors are handled quietly. */
   function run(entries, onFail, onDone) {
     stopAll();
@@ -1464,6 +1560,7 @@ window.ART = window.ART || {};
       var e = entries[i];
       if (e.pause && !e.paused) { e.paused = true; later(function () { if (my === token) step(); }, e.pause); return; }
       cur = e; if (e.buddy) { blog.push(e.key); if (blog.length > 100) blog.shift(); } else { log.push(e.key); if (log.length > 300) log.shift(); }
+      if (e.onStart) { try { e.onStart(e); } catch (x) { /* ignore: visual cue only */ } }
       a.onended = function () { if (my !== token) return; i++; step(); };
       a.onerror = function () { fail(); };
       try {
@@ -1522,14 +1619,14 @@ window.ART = window.ART || {};
 /* ---- audio.js ---- */
 /* Sound effects (Web Audio synth) + speech (Web Speech API) with a no-voice fallback badge. */
 (function () {
-  var ctx = null, master = null, muted = false;
+  var ctx = null, master = null, muted = false, calmOn = false;
   function ensure() {
     try {
       if (!ctx) {
         var AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return null;
         ctx = new AC();
-        master = ctx.createGain(); master.gain.value = 0.5; master.connect(ctx.destination);
+        master = ctx.createGain(); master.gain.value = calmOn ? 0.22 : 0.5; master.connect(ctx.destination);
       }
       if (ctx.state === 'suspended') ctx.resume().catch(function () {});
       return ctx;
@@ -1554,6 +1651,8 @@ window.ART = window.ART || {};
   }
   var SCALE = [523.25, 587.33, 659.25, 698.46, 783.99, 880.0, 987.77, 1046.5, 1174.66, 1318.51];
   var S = window.SFX = {
+    /* Calm mode: softer sound effects (voices are unchanged). */
+    calm: function (on) { calmOn = !!on; if (master) master.gain.value = calmOn ? 0.22 : 0.5; },
     ensure: ensure,
     xylo: function (i) { var f = SCALE[i % SCALE.length]; tone(f, 0.9, 'sine', 0.35); tone(f * 4, 0.25, 'sine', 0.06); tone(f * 2.76, 0.4, 'triangle', 0.05); },
     chime: function () { [0, 4, 7, 12].forEach(function (s, i) { tone(1046.5 * Math.pow(2, s / 12), 0.5, 'sine', 0.18, i * 0.07); }); },
@@ -1696,7 +1795,7 @@ window.ART = window.ART || {};
   var NEED = { letters: 5, builder: 1, bubbles: 3, stage: 10 }; /* actions to unlock a sticker */
   var memory = null;
 
-  function fresh() { return { stars: 0, lang: 'en', parent: false, buddy: true, prog: {}, stickers: {} }; }
+  function fresh() { return { stars: 0, lang: 'en', parent: false, buddy: true, calm: false, prog: {}, stickers: {} }; }
   function load() {
     var s = null;
     try { var raw = window.localStorage && window.localStorage.getItem(KEY); if (raw) s = JSON.parse(raw); } catch (e) { s = null; }
@@ -1712,6 +1811,7 @@ window.ART = window.ART || {};
     Object.keys(s.prog).forEach(function (L) { if (!plain(s.prog[L])) delete s.prog[L]; else if (s.prog[L].letters && !Array.isArray(s.prog[L].letters)) delete s.prog[L].letters; });
     s.parent = s.parent === true;
     s.buddy = s.buddy !== false; /* Phonics Buddy: default ON */
+    s.calm = s.calm === true; /* Calm mode: default OFF */
     return s;
   }
   var ST = load();
@@ -1734,7 +1834,13 @@ window.ART = window.ART || {};
   }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
-  function reduced() { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
+  /* Calm mode (Grown-ups page) counts as reduced motion everywhere: no confetti, sparkles, flying stars or bounces. */
+  function reduced() { if (typeof ST === 'object' && ST && ST.calm) return true; try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
+  function setCalm(on) {
+    ST.calm = !!on; save();
+    document.body.classList.toggle('calm', ST.calm);
+    try { SFX.calm(ST.calm); } catch (e) { /* ignore */ }
+  }
   function restart(node, cls) { if (!node) return; node.classList.remove(cls); void node.offsetWidth; node.classList.add(cls); }
 
   var JAR = 40;
@@ -1848,7 +1954,7 @@ window.ART = window.ART || {};
   function slugify(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); }
 
   window.LPWCore = {
-    ST: ST, save: save, el: el, esc: esc, shuffle: shuffle, restart: restart, reduced: reduced,
+    ST: ST, save: save, setCalm: setCalm, el: el, esc: esc, shuffle: shuffle, restart: restart, reduced: reduced,
     confetti: confetti, burst: burst, sparkle: sparkle, center: center, buddy: buddy, addStar: addStar, renderStars: renderStars,
     progress: progress, MODES_LIST: MODES_LIST, NEED: NEED, COLORS: COLORS,
     D: function () { return window.LPW_DATA[ST.lang] || window.LPW_DATA.en; },
@@ -1922,7 +2028,7 @@ window.ART = window.ART || {};
   /* ---- look & feel ---- */
   function anim(cls, ms) {
     if (!btn) return;
-    ['dance', 'tilt', 'spin', 'wave'].forEach(function (c) { btn.classList.remove(c); });
+    ['dance', 'tilt', 'spin', 'wave', 'proud'].forEach(function (c) { btn.classList.remove(c); });
     void btn.offsetWidth;
     btn.classList.add(cls);
     clearTimeout(animT);
@@ -1933,10 +2039,35 @@ window.ART = window.ART || {};
     lastText = text;
     bubble.textContent = text;
     bubble.classList.add('show');
+    placeBubble();
     clearTimeout(hideT);
     hideT = setTimeout(hideBubble, ms || 2600);
   }
-  function hideBubble() { if (bubble) bubble.classList.remove('show'); if (btn) btn.classList.remove('talk'); }
+  function hideBubble() { if (bubble) { bubble.classList.remove('show'); bubble.style.bottom = ''; } if (btn) btn.classList.remove('talk'); }
+
+  /* Upgrade pass 2026-12-04: in Listen & Pop on tall portrait phones, Hoot's speech bubble sat on the
+     sound-credits line and the bottom game bubbles. Tuck it (one line) into the gap between them. */
+  var phoneGapMq = window.matchMedia('(min-width: 360px) and (max-width: 480px) and (min-height: 760px) and (orientation: portrait)');
+  function placeBubble() {
+    if (!bubble) return;
+    bubble.style.bottom = '';
+    if (!bubble.classList.contains('show') || !phoneGapMq.matches) return;
+    var screen = document.getElementById('screen');
+    if (!screen || screen.getAttribute('data-mode') !== 'bubbles') return;
+    var short = document.querySelector('#credits .short');
+    if (!short) return;
+    var vh = window.innerHeight;
+    var limit = short.getBoundingClientRect().top;
+    if (limit > vh) limit = vh;
+    var gbs = screen.querySelectorAll('.bubble');
+    var gameBottom = 0;
+    for (var i = 0; i < gbs.length; i++) gameBottom = Math.max(gameBottom, gbs[i].getBoundingClientRect().bottom);
+    var h = bubble.getBoundingClientRect().height;
+    if (limit - gameBottom < h + 8) return;
+    var bottomEdge = limit - 4;
+    bubble.style.bottom = Math.round(vh - bottomEdge) + 'px';
+  }
+  window.addEventListener('resize', function () { placeBubble(); });
   function middle() { var r = btn.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height * 0.4 }; }
   function burst(big) {
     if (!btn || C.reduced()) return;
@@ -2009,7 +2140,7 @@ window.ART = window.ART || {};
   }
   function sticker(key) {
     if (!on()) return;
-    anim('dance', 1000);
+    anim('proud', 1400); /* happy hop + both wings flapping */
     burst(true);
     if (!C.reduced()) C.confetti(30);
     request(key && DATA[key] ? key : pick('sticker'), { maxRuns: 1, maxWait: 8000 });
@@ -2144,10 +2275,30 @@ window.ART = window.ART || {};
         b.addEventListener('click', function () { tapLetter(b, L, D, col); });
         grid.appendChild(b);
       });
+      root.appendChild(trail(D, seen));
       wrap.appendChild(grid); wrap.appendChild(spot);
       root.appendChild(wrap);
     }
   };
+
+  /* Rainbow trail: one dot per letter in this language, filled in its rainbow color once found (saved progress).
+     Picture-only, so a non-reader can see how many letter friends are left; complete = rainbow shimmer. */
+  function trail(D, seen) {
+    var t = C.el('div', { class: 'trail' + (seen.length >= D.letters.length ? ' complete' : ''), id: 'trail', role: 'img' });
+    D.letters.forEach(function (L, i) {
+      t.appendChild(C.el('span', { class: 'dot' + (seen.indexOf(L.ch) >= 0 ? ' on' : ''), style: '--c:' + C.COLORS[i % C.COLORS.length], 'data-i': i }));
+    });
+    t.setAttribute('aria-label', 'Letters found: ' + seen.length + ' of ' + D.letters.length);
+    return t;
+  }
+  function markTrail(D, i, seenN) {
+    var t = document.getElementById('trail'); if (!t) return false;
+    var d = t.querySelector('.dot[data-i="' + i + '"]');
+    if (d) { d.classList.add('on'); C.restart(d, 'found'); }
+    t.setAttribute('aria-label', 'Letters found: ' + seenN + ' of ' + D.letters.length);
+    if (seenN >= D.letters.length && !t.classList.contains('complete')) { t.classList.add('complete'); return true; }
+    return false;
+  }
 
   /* ---- clip entries for one letter (null = no clip / cannot play here) ---- */
   function enClip(k) { return window.CLIPS && CLIPS.has(k) ? { key: k, src: CLIPS.src(k), lang: 'en' } : null; }
@@ -2196,17 +2347,51 @@ window.ART = window.ART || {};
     }
     return seq;
   }
+  /* Visual cue for pre-readers: while each part of the tap flow plays, the matching big button glows
+     (NAME -> Name, SOUND -> Sound, "is for" + WORD -> Word, "which means" -> the English meaning caption). */
+  function cue(part) {
+    var spot = document.getElementById('spot'); if (!spot) return;
+    Array.prototype.forEach.call(spot.querySelectorAll('.speaking'), function (x) { x.classList.remove('speaking'); });
+    var t = part && spot.querySelector(part === 'means' ? '.enline .mean' : '#btn' + part.charAt(0).toUpperCase() + part.slice(1));
+    if (t) t.classList.add('speaking');
+  }
+  window.LPWLetters.cue = cue;
+  /* A big button pressed on its own glows while its clip plays, then stops (also stops if Hoot starts talking). */
+  var ownT = null;
+  function ownGlow(part) {
+    clearTimeout(ownT);
+    if (!window.CLIPS) return;
+    cue(part);
+    var spot = document.getElementById('spot'), t0 = Date.now();
+    var el = spot && spot.querySelector('#btn' + part.charAt(0).toUpperCase() + part.slice(1));
+    (function watch() {
+      ownT = setTimeout(function () {
+        if (!el || !el.isConnected || !el.classList.contains('speaking')) return;
+        var k = (CLIPS.state().key || '');
+        if ((Date.now() - t0 > 350 && !CLIPS.busy()) || k.indexOf('buddy/') === 0 || Date.now() - t0 > 15000) el.classList.remove('speaking');
+        else watch();
+      }, 150);
+    })();
+  }
+  function cued(seq) {
+    seq.forEach(function (e, i) {
+      var k = String(e.key), p = i === 0 ? 'name' : k.indexOf('sound/') === 0 ? 'sound' : k.indexOf('means/') === 0 ? 'means' : 'word';
+      e.onStart = function () { cue(p); };
+    });
+    return seq;
+  }
   function playTap(D, L) {
     var seq = tapSeq(D, L);
     if (!seq) return sayNameWord(D, L);
+    cued(seq);
     var s = soundEntry(D, L);
     badge(D, L, L.nameTr + (s ? ' … ' + L.snd.split(' ')[0] : '') + ' … ' +
       (D.code === 'en' ? 'is for ' + L.word : 'is for ' + L.tr + ' … which means ' + L.en));
     var go = function (list) {
       CLIPS.run(list, function (i) {
         if (list[i] && list[i].extra && i + 1 < list.length) go(list.slice(i + 1)); /* skip a failed "is for" / "means" clip */
-        else if (!(list[i] && list[i].extra)) sayNameWord(D, L);
-      });
+        else { cue(null); if (!(list[i] && list[i].extra)) sayNameWord(D, L); }
+      }, function () { cue(null); });
     };
     go(seq);
   }
@@ -2241,19 +2426,26 @@ window.ART = window.ART || {};
       (en ? '' : '<div class="enline" lang="en" dir="ltr"><b>' + C.esc(enName(D, L)) + '</b> — ' + C.esc(soundsLike(D, L)) + ' · <span ' + la(D) + '>' +
         C.esc(L.word) + '</span> (' + C.esc(L.tr) + ') <span class="mean">' + C.esc(L.en) + '</span></div>') +
       '<div class="lbtns">' + btn('btnSound', ICON.lSound, 'Sound') + btn('btnName', ICON.lName, 'Name') + btn('btnWord', ICON.lWord, 'Word') +
-      (en ? '' : btn('btnExplain', ICON.lExplain, 'Explain in English', 'explain')) + '</div>' +
+      (en ? '' : btn('btnExplain', ICON.lExplain, 'Explain in English', 'explain')) +
+      (window.LPWExtras ? btn('btnTrace', LPWExtras.ICON_TRACE, 'Trace', 'trace') : '') + '</div>' +
       '<div class="ptxt parent"><b>' + C.esc(L.nameTr) + '</b> · sound: <b>' + C.esc(L.snd) + '</b>' +
       (sm && sm.ipa ? ' · IPA <b>/' + C.esc(sm.ipa) + '/</b>' : '') + (ok ? '' : ' · (no recorded sound yet: the English explanation plays instead)') + '<br>' +
       (en ? 'Say it together: “' + C.esc(L.name) + ' … ' + C.esc(L.snd.split(' ')[0]) + ' … is for ' + C.esc(L.word) + '!”' :
         C.esc(L.word) + ' = <i>' + C.esc(L.tr) + '</i> — “' + C.esc(L.en) + '” · Sound clips are the consonant said with “a” (Thai: as Thai children say it).') + '</div>';
-    var on = function (id, fn) { var b = document.getElementById(id); if (b) b.addEventListener('click', function (e) { e.stopPropagation(); try { SFX.tap(); } catch (x) { /* ignore */ } fn(D, L); }); };
+    var on = function (id, fn) { var b = document.getElementById(id); if (b) b.addEventListener('click', function (e) { e.stopPropagation(); try { SFX.tap(); } catch (x) { /* ignore */ } cue(null); fn(D, L); ownGlow(id.slice(3).toLowerCase()); }); };
     on('btnSound', playSound); on('btnName', playName); on('btnWord', playWord); on('btnExplain', sayExplain);
+    on('btnTrace', function (D, L) { LPWExtras.openTrace(D, L, function () { playTap(D, L); }); }); /* traced it: hear name -> sound -> is for again */
     playTap(D, L);
     C.addStar(btnEl);
     C.progress('letters', L.ch);
     /* Every 5th new letter: Hoot dances and cheers once the whole "B … /b/ … is for bear" flow has finished. */
     var seenN = (((C.ST.prog[D.code] || {}).letters) || []).length;
-    if (isNew && seenN % 5 === 0) C.buddy('cheer', { maxRuns: 1, maxWait: 16000 });
+    var all = markTrail(D, +btnEl.getAttribute('data-i'), seenN);
+    if (isNew && all) {
+      /* Every letter in this language found: big confetti and Hoot's proud cheer once the letter's own flow ends. */
+      if (!C.reduced()) setTimeout(function () { C.confetti(70); }, 400);
+      C.buddy('sticker');
+    } else if (isNew && seenN % 5 === 0) C.buddy('cheer', { maxRuns: 1, maxWait: 16000 });
     if (window.innerWidth <= 900 && spot.scrollIntoView) {
       try { spot.scrollIntoView({ behavior: C.reduced() ? 'auto' : 'smooth', block: 'nearest' }); } catch (e) { /* ignore */ }
     }
@@ -2639,6 +2831,183 @@ window.ART = window.ART || {};
   };
 })();
 
+/* ---- mode-extras.js ---- */
+/* Round 3 kid upgrades:
+   1. Letter tracing: a "Trace" button on the letter spotlight opens a big tracing board. The child traces the letter
+      with a finger (or mouse); once most of the letter is covered it celebrates (star, confetti, Hoot) and replays the
+      letter's own name -> sound -> "is for" flow. A light scribble only gets a gentle "keep going" wiggle.
+   2. Grown-ups page behind a parent gate (press and HOLD the button for 3 seconds): progress per language (letters
+      found as a dot trail, words built, bubbles popped, notes played, letters traced, stickers), and settings:
+      Calm mode, Phonics Buddy, Parent Info.
+   3. Calm mode (saved): no confetti / sparkles / bounces (it counts as reduced motion) and softer sound effects. */
+(function () {
+  var C = window.LPWCore, ST = C.ST;
+  var MARKS = /^.[̀-֑ͯ-ׇัิ-ฺ็-๎]*/;
+
+  /* ---------------- 1. tracing ---------------- */
+  function traceChar(L) { var m = MARKS.exec(String(L.ch)); return m ? m[0] : String(L.ch).charAt(0); }
+  var T = null; /* current tracing state (exposed for tests) */
+  function openTrace(D, L, onWin) {
+    closeTrace();
+    var size = Math.max(220, Math.min(420, Math.floor(Math.min(window.innerWidth, window.innerHeight) * 0.62)));
+    var ov = C.el('div', { id: 'traceBoard', class: 'trace-ov', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Trace the letter', lang: 'en' });
+    ov.innerHTML = '<div class="trace-card"><div class="trace-title">Trace the letter with your finger!</div>' +
+      '<div class="trace-wrap" style="width:' + size + 'px;height:' + size + 'px"><canvas id="traceCanvas" width="' + size * 2 + '" height="' + size * 2 + '" style="width:' + size + 'px;height:' + size + 'px"></canvas></div>' +
+      '<div class="trace-btns"><button type="button" class="tbtn" id="traceClear" aria-label="Try again">' + ICON_AGAIN + '<span>Try again</span></button>' +
+      '<button type="button" class="tbtn done" id="traceDone" aria-label="Done">' + ICON_DONE + '<span>Done</span></button></div></div>';
+    document.body.appendChild(ov);
+    var cv = document.getElementById('traceCanvas'), g = cv.getContext('2d');
+    var ch = traceChar(L), font = '900 ' + Math.round(size * 1.4) + 'px "Nunito","Segoe UI",Arial,"Noto Sans Hebrew","Noto Sans Thai",sans-serif';
+    /* glyph mask on a coarse grid (cell = 6 css px) */
+    var mk = document.createElement('canvas'); mk.width = size; mk.height = size;
+    var mg = mk.getContext('2d');
+    mg.font = font.replace(Math.round(size * 1.4) + 'px', Math.round(size * 0.7) + 'px'); mg.textAlign = 'center'; mg.textBaseline = 'middle';
+    mg.fillStyle = '#000'; mg.fillText(ch, size / 2, size * 0.54);
+    var px = mg.getImageData(0, 0, size, size).data, CELL = 6, W = Math.ceil(size / CELL), glyph = new Uint8Array(W * W), painted = new Uint8Array(W * W), gN = 0;
+    for (var y = 0; y < W; y++) for (var x = 0; x < W; x++) {
+      var sx = Math.min(size - 1, x * CELL + 3), sy = Math.min(size - 1, y * CELL + 3);
+      if (px[(sy * size + sx) * 4 + 3] > 100) { glyph[y * W + x] = 1; gN++; }
+    }
+    function drawGuide() {
+      g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+      g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillStyle = '#ece7fb'; g.fillText(ch, size, size * 1.08);
+      g.setLineDash([14, 14]); g.lineWidth = 5; g.strokeStyle = '#b9aef0'; g.strokeText(ch, size, size * 1.08); g.setLineDash([]);
+    }
+    drawGuide();
+    T = { lang: D.code, ch: L.ch, size: size, glyphCells: gN, coverage: 0, outside: 0, done: false, strokes: 0 };
+    var R = Math.max(2, Math.round(size * 0.05 / CELL)), last = null, hue = 0, down = false;
+    function mark(x, y) {
+      var cx = Math.floor(x / CELL), cy = Math.floor(y / CELL);
+      for (var dy = -R; dy <= R; dy++) for (var dx = -R; dx <= R; dx++) {
+        var gx = cx + dx, gy = cy + dy; if (gx < 0 || gy < 0 || gx >= W || gy >= W || dx * dx + dy * dy > R * R) continue;
+        painted[gy * W + gx] = 1;
+      }
+    }
+    function score() {
+      var hit = 0, all = 0;
+      for (var i = 0; i < painted.length; i++) if (painted[i]) { all++; if (glyph[i]) hit++; }
+      T.coverage = gN ? hit / gN : 0; T.outside = all ? (all - hit) / all : 0;
+      return T;
+    }
+    function pos(e) { var r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * size / r.width, y: (e.clientY - r.top) * size / r.height }; }
+    function line(a, b) {
+      g.setTransform(2, 0, 0, 2, 0, 0); g.lineCap = 'round'; g.lineJoin = 'round'; g.lineWidth = size * 0.085;
+      g.strokeStyle = 'hsl(' + (hue = (hue + 4) % 360) + ',90%,60%)';
+      g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke();
+      var n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / (CELL / 2)));
+      for (var i = 0; i <= n; i++) mark(a.x + (b.x - a.x) * i / n, a.y + (b.y - a.y) * i / n);
+    }
+    cv.addEventListener('pointerdown', function (e) { e.preventDefault(); down = true; T.strokes++; try { cv.setPointerCapture(e.pointerId); } catch (x) { /* ignore */ } last = pos(e); line(last, last); });
+    cv.addEventListener('pointermove', function (e) { if (!down) return; var p = pos(e); line(last, p); last = p; });
+    var up = function () {
+      if (!down) return; down = false; score();
+      if (T.done) return;
+      if (T.coverage >= 0.6 && T.outside <= 0.7) win();
+      else if (T.strokes >= 3 && T.coverage < 0.6) C.restart(cv.parentNode, 'wiggle'); /* gentle "keep going", never a buzzer */
+    };
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('pointerleave', up);
+    function win() {
+      T.done = true;
+      ov.classList.add('won');
+      var p = ST.prog[D.code] = ST.prog[D.code] || {};
+      p.traced = Array.isArray(p.traced) ? p.traced : [];
+      if (p.traced.indexOf(L.ch) < 0) p.traced.push(L.ch);
+      C.save();
+      try { SFX.star(); } catch (e) { /* ignore */ }
+      C.addStar(cv, 1);
+      if (!C.reduced()) { var r = cv.getBoundingClientRect(); C.burst(r.left + r.width / 2, r.top + r.height / 2); C.confetti(40); }
+      C.buddy('cheer', { maxRuns: 1, maxWait: 16000 });
+      if (onWin) onWin();
+    }
+    document.getElementById('traceClear').addEventListener('click', function () {
+      try { SFX.tap(); } catch (e) { /* ignore */ }
+      painted.fill(0); T.coverage = T.outside = 0; T.done = false; T.strokes = 0; ov.classList.remove('won'); drawGuide();
+    });
+    document.getElementById('traceDone').addEventListener('click', function () { try { SFX.tap(); } catch (e) { /* ignore */ } closeTrace(); });
+    /* test helper: centres of glyph cells in viewport coordinates, row by row */
+    T.points = function (step) {
+      var r = cv.getBoundingClientRect(), out = [], s = step || 1;
+      for (var yy = 0; yy < W; yy += s) for (var xx = 0; xx < W; xx += s) if (glyph[yy * W + xx]) out.push([r.left + (xx * CELL + 3) * r.width / size, r.top + (yy * CELL + 3) * r.height / size]);
+      return out;
+    };
+  }
+  function closeTrace() { var o = document.getElementById('traceBoard'); if (o) o.remove(); }
+  var ICON_AGAIN = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M38 24a14 14 0 1 1-4.1-9.9" fill="none" stroke="#7c5cff" stroke-width="6" stroke-linecap="round"/><path d="M36 6v10H26" fill="none" stroke="#7c5cff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var ICON_DONE = '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="#3ddc84"/><path d="M14 25l7 7 13-15" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var ICON_TRACE = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M20 80c10-30 25-50 40-55" fill="none" stroke="#ff9f1c" stroke-width="8" stroke-linecap="round" stroke-dasharray="2 14"/><path d="M58 70l26-44 10 6-26 44-13 6z" fill="#ffc928" stroke="#2b2350" stroke-width="4" stroke-linejoin="round"/><path d="M84 26l4-6 10 6-4 6z" fill="#ff5a8a" stroke="#2b2350" stroke-width="4" stroke-linejoin="round"/></svg>';
+
+  /* ---------------- 2. Grown-ups page + hold-for-3-seconds gate ---------------- */
+  var HOLD = 3000;
+  function gateButton() {
+    var b = C.el('button', { type: 'button', id: 'grownupsBtn', class: 'gate-btn', 'aria-label': 'Grown-ups: hold for 3 seconds', lang: 'en' },
+      '<span class="ring"></span>' + ICON.parent + '<span class="gl"><b>Grown-ups</b><small>Hold for 3 seconds</small></span>');
+    var t = null, t0 = 0;
+    function start(e) {
+      if (e && e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+      if (t) return;
+      if (e && e.preventDefault) e.preventDefault();
+      t0 = Date.now(); b.classList.add('holding');
+      t = setTimeout(function () { t = null; b.classList.remove('holding'); try { SFX.tap(); } catch (x) { /* ignore */ } window.LPW.goMode('grownups'); }, HOLD);
+    }
+    function stop() {
+      if (!t) return;
+      clearTimeout(t); t = null; b.classList.remove('holding');
+      if (Date.now() - t0 < HOLD) C.restart(b, 'wiggle'); /* let go early: a little wiggle, nothing opens */
+    }
+    b.addEventListener('pointerdown', start);
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { b.addEventListener(ev, stop); });
+    b.addEventListener('keydown', function (e) { if (!e.repeat) start(e); });
+    b.addEventListener('keyup', stop);
+    b.addEventListener('click', function (e) { e.preventDefault(); }); /* a quick tap does nothing */
+    b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    return b;
+  }
+  function toggleRow(id, label, on, fn) {
+    var b = C.el('button', { type: 'button', id: id, class: 'gu-toggle', 'aria-pressed': String(!!on) }, '<span>' + label + '</span><b>' + (on ? 'On' : 'Off') + '</b>');
+    b.addEventListener('click', function () { try { SFX.tap(); } catch (e) { /* ignore */ } var v = fn(); b.setAttribute('aria-pressed', String(v)); b.querySelector('b').textContent = v ? 'On' : 'Off'; });
+    return b;
+  }
+  MODES.grownups = {
+    title: 'Grown-ups',
+    render: function (root) {
+      var langs = ['en', 'he', 'el', 'th', 'es'];
+      var h = '<div class="screen-title"><span class="ico">' + ICON.parent + '</span><h1>Grown-ups</h1></div>' +
+        '<p class="gu-intro" lang="en">Your child\'s progress on this device. Nothing is sent anywhere.</p><div class="gu-grid" lang="en">';
+      langs.forEach(function (code) {
+        var D = window.LPW_DATA[code], p = ST.prog[code] || {}, found = Array.isArray(p.letters) ? p.letters : [], traced = Array.isArray(p.traced) ? p.traced.length : 0;
+        var stickers = ['letters', 'builder', 'bubbles', 'stage'].filter(function (m) { return ST.stickers[code + '-' + m]; }).length;
+        var dots = D.letters.map(function (L, i) { return '<span class="dot' + (found.indexOf(L.ch) >= 0 ? ' on' : '') + '" style="--c:' + C.COLORS[i % C.COLORS.length] + '"></span>'; }).join('');
+        h += '<section class="gu-card" data-lang="' + code + '"><h2><span class="gu-pill" style="background:' + D.color + '">' + C.esc(D.letters[0].ch.charAt(0)) + '</span>' + C.esc(D.en) + '</h2>' +
+          '<div class="trail mini">' + dots + '</div><ul>' +
+          '<li><b>' + found.length + ' of ' + D.letters.length + '</b> letters found</li>' +
+          '<li><b>' + traced + '</b> letters traced</li>' +
+          '<li><b>' + (p.builder || 0) + '</b> words built</li>' +
+          '<li><b>' + (p.bubbles || 0) + '</b> bubbles popped</li>' +
+          '<li><b>' + (p.stage || 0) + '</b> notes played</li>' +
+          '<li><b>' + stickers + ' of 4</b> stickers</li></ul></section>';
+      });
+      h += '</div><div class="gu-total" lang="en">' + ICON.star + '<span><b>' + ST.stars + '</b> stars in the Star Jar</span></div>' +
+        '<h2 class="gu-h" lang="en">Settings</h2>';
+      root.innerHTML = h;
+      var set = C.el('div', { class: 'gu-settings', lang: 'en' });
+      set.appendChild(toggleRow('calmToggle', 'Calm mode (fewer animations, softer sounds)', ST.calm, function () { C.setCalm(!ST.calm); return ST.calm; }));
+      set.appendChild(toggleRow('guBuddy', 'Phonics Buddy (Hoot)', ST.buddy !== false, function () { var t = document.getElementById('buddyToggle'); if (t) t.click(); return ST.buddy !== false; }));
+      set.appendChild(toggleRow('guParent', 'Parent Info (transliterations and sounds)', ST.parent, function () { var t = document.getElementById('parentBtn'); if (t) t.click(); return ST.parent; }));
+      root.appendChild(set);
+      var back = C.el('button', { type: 'button', id: 'guBack', class: 'gu-back', lang: 'en', 'aria-label': 'Back to the games' }, ICON.home + '<span>Back to the games</span>');
+      back.addEventListener('click', function () { try { SFX.tap(); } catch (e) { /* ignore */ } window.LPW.goMode('home'); });
+      root.appendChild(back);
+    }
+  };
+
+  window.LPWExtras = {
+    openTrace: openTrace, closeTrace: closeTrace, traceChar: traceChar, ICON_TRACE: ICON_TRACE,
+    gateButton: gateButton, HOLD: HOLD,
+    trace: function () { return T; }
+  };
+})();
+
 /* ---- app.js ---- */
 /* App shell: top bar, language switcher, parent toggle, home screen, navigation, test hook. */
 (function () {
@@ -2700,6 +3069,8 @@ window.ART = window.ART || {};
     var sb = C.el('button', { class: 'sticker-btn', 'data-mode': 'stickers', 'aria-label': 'Sticker Book' }, ICON.book + '<span>Sticker Book</span>' + ICON.jar(ST.stars).replace('<svg', '<svg style="width:46px;height:74px"'));
     sb.addEventListener('click', function () { try { SFX.tap(); } catch (e) { /* ignore */ } go('stickers'); });
     root.appendChild(sb);
+    /* Grown-ups page: a parent gate (press and hold 3 s), kept small and at the very bottom, away from the games. */
+    if (window.LPWExtras) { var gr = C.el('div', { class: 'gate-row' }); gr.appendChild(LPWExtras.gateButton()); root.appendChild(gr); }
   }
 
   function go(name) {
@@ -2717,6 +3088,7 @@ window.ART = window.ART || {};
       if (window.console) console.warn('render failed', e);
       renderHome(screen); mode = 'home';
     }
+    C.restart(screen, 'enter'); /* soft fade-in between screens (opacity only; CSS skips it for reduced motion) */
     window.scrollTo(0, 0);
     try { if (window.BUDDY) BUDDY.nav(mode, prev); } catch (e) { /* ignore */ }
     return mode;
@@ -2725,10 +3097,16 @@ window.ART = window.ART || {};
   /* Boot */
   document.getElementById('homeBtn').innerHTML = ICON.home;
   document.getElementById('homeBtn').addEventListener('click', function () { try { SFX.tap(); } catch (e) { /* ignore */ } go('home'); });
+  /* Clear tap feedback: a small burst of colored stars right under the finger on any game button (none with reduced motion). */
+  screen.addEventListener('pointerdown', function (e) {
+    var b = e.target && e.target.closest && e.target.closest('button');
+    if (b && e.isPrimary !== false) C.sparkle(e.clientX, e.clientY, 5);
+  });
   document.getElementById('parentBtn').innerHTML = ICON.parent;
   document.getElementById('parentBtn').addEventListener('click', function () { setParent(!ST.parent); try { SFX.tap(); } catch (e) { /* ignore */ } });
   if (typeof ST.lang !== 'string' || !LPW_DATA[ST.lang]) { ST.lang = 'en'; C.save(); }
   setParent(ST.parent);
+  if (ST.calm) C.setCalm(true); /* saved Calm mode */
   C.renderStars();
   try { if (window.BUDDY) BUDDY.init(); } catch (e) { if (window.console) console.warn('buddy failed', e); }
   renderLangbar();
@@ -2751,6 +3129,167 @@ window.ART = window.ART || {};
     langs: LANGS.slice(),
     modes: ['home', 'letters', 'builder', 'bubbles', 'stage', 'stickers']
   };
+})();
+
+/* ---- pwa.js ---- */
+/* Installable offline app (PWA). Active only in the deploy build (window.LPW_PWA = {build, cache, count}, set by
+   build.mjs in deploy/index.html) and only over http(s): the GitHub Pages index.html and the file:// standalone
+   never register a service worker.
+   - Registers ./sw.js, which precaches EVERY file (game + all audio). Shows "Getting ready to play offline… x of N",
+     then "Ready to play offline!" once the cache holds every file.
+   - "Install app" button: the browser's install prompt (Android / Chrome / Edge), or a picture guide on iPhone/iPad.
+     Hidden when already running as an installed app.
+   - Update toast when a new version is waiting; tapping it waits until no voice is playing, then reloads. */
+(function () {
+  var P = window.LPW_PWA;
+  var C = window.LPWCore;
+  var web = /^https?:$/.test(location.protocol);
+  var state = { active: !!(P && web), installed: false, cached: 0, total: P ? P.count : 0, ready: false, prompt: null, waiting: null, ios: false };
+  window.LPWPWA = { state: function () { return state; } };
+  if (!state.active) return;
+
+  function standalone() {
+    try { if (window.matchMedia && matchMedia('(display-mode: standalone)').matches) return true; } catch (e) { /* ignore */ }
+    try { if (window.matchMedia && matchMedia('(display-mode: fullscreen)').matches) return true; } catch (e) { /* ignore */ }
+    return window.navigator.standalone === true;
+  }
+  var ua = navigator.userAgent || '';
+  state.ios = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  state.installed = standalone();
+
+  function el(tag, attrs, html) { var n = document.createElement(tag); for (var k in attrs) n.setAttribute(k, attrs[k]); if (html) n.innerHTML = html; return n; }
+
+  /* ---- small status toast (bottom-right, never over the play area's middle) ---- */
+  var toast = el('div', { id: 'pwaToast', class: 'pwa-toast', role: 'status', 'aria-live': 'polite', lang: 'en' });
+  document.body.appendChild(toast);
+  var toastT = null;
+  function showToast(html, ms, cls) {
+    toast.className = 'pwa-toast show' + (cls ? ' ' + cls : '');
+    toast.innerHTML = html;
+    clearTimeout(toastT);
+    if (ms) toastT = setTimeout(function () { toast.classList.remove('show'); }, ms);
+  }
+  var ICON_DL = '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="30" width="36" height="12" rx="5" fill="#fff" opacity=".9"/><path d="M24 6v24m-10-10 10 10 10-10" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var ICON_OK = '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="#3ddc84"/><path d="M14 25l7 7 13-15" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  /* ---- offline cache progress ---- */
+  function countCached() {
+    if (!window.caches) return Promise.resolve(0);
+    return caches.open(P.cache).then(function (c) { return c.keys(); }).then(function (ks) { return ks.length; }).catch(function () { return 0; });
+  }
+  var announced = false;
+  function poll() {
+    countCached().then(function (n) {
+      state.cached = n;
+      if (n >= state.total) {
+        state.ready = true;
+        document.body.classList.add('offline-ready');
+        renderBadge();
+        if (!announced) {
+          announced = true;
+          var seen = false; try { seen = localStorage.getItem('lpw.offlineAnnounced') === P.build; } catch (e) { /* ignore */ }
+          if (!seen) {
+            showToast(ICON_OK + '<span><b>Ready to play offline!</b></span>', 4500, 'ok');
+            try { localStorage.setItem('lpw.offlineAnnounced', P.build); } catch (e) { /* ignore */ }
+            C.buddy('cheer', { maxRuns: 0, big: false }); /* Hoot dances (and cheers if quiet); respects Buddy On/Off */
+          }
+        }
+        return;
+      }
+      if (n > 0) showToast(ICON_DL + '<span>Getting ready to play offline… <b>' + n + ' of ' + state.total + '</b></span>', 0, 'busy');
+      setTimeout(poll, 700);
+    });
+  }
+  function renderBadge() {
+    var b = document.getElementById('offlineBadge');
+    if (b) b.hidden = !state.ready;
+  }
+
+  /* ---- service worker ---- */
+  if ('serviceWorker' in navigator) {
+    var hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.register('./sw.js', { scope: './' }).then(function (reg) {
+      function watch(w) {
+        if (!w) return;
+        w.addEventListener('statechange', function () {
+          if (w.state === 'installed' && navigator.serviceWorker.controller) offerUpdate(w);
+        });
+      }
+      if (reg.waiting && navigator.serviceWorker.controller) offerUpdate(reg.waiting);
+      watch(reg.installing);
+      reg.addEventListener('updatefound', function () { watch(reg.installing); });
+    }).catch(function () { /* no SW (e.g. private mode): the game still plays online */ });
+    var reloading = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (!hadController) { hadController = true; return; } /* first install: nothing to reload */
+      if (reloading) return; reloading = true; location.reload();
+    });
+    poll();
+  }
+
+  /* New version waiting: tap to update; it switches only when no voice is playing, so audio is never cut off. */
+  function offerUpdate(w) {
+    state.waiting = w;
+    showToast('<button type="button" id="pwaUpdate" class="pwa-update">' + ICON_DL + '<span><b>New version ready</b> — tap to update</span></button>', 0, 'update');
+    document.getElementById('pwaUpdate').addEventListener('click', function () {
+      (function go(tries) {
+        var busy = false; try { busy = !!(window.CLIPS && CLIPS.busy()); } catch (e) { /* ignore */ }
+        if (busy && tries < 40) return setTimeout(function () { go(tries + 1); }, 250);
+        w.postMessage({ type: 'SKIP_WAITING' });
+      })(0);
+    });
+  }
+
+  /* ---- Install app button + iPhone/iPad picture guide ---- */
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault(); state.prompt = e; renderInstall();
+  });
+  window.addEventListener('appinstalled', function () { state.installed = true; state.prompt = null; renderInstall(); });
+  function canInstall() { return !state.installed && (!!state.prompt || state.ios); }
+
+  function guide() {
+    var ov = el('div', { id: 'iosGuide', class: 'pwa-guide', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'How to add the game to your Home Screen', lang: 'en' });
+    var share = '<svg viewBox="0 0 64 64"><rect x="14" y="24" width="36" height="32" rx="6" fill="none" stroke="#2f7bff" stroke-width="5"/><path d="M32 6v30M22 16l10-10 10 10" stroke="#2f7bff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    var add = '<svg viewBox="0 0 64 64"><rect x="10" y="10" width="44" height="44" rx="10" fill="none" stroke="#2b2350" stroke-width="5"/><path d="M32 20v24M20 32h24" stroke="#2b2350" stroke-width="5" stroke-linecap="round"/></svg>';
+    var addBtn = '<svg viewBox="0 0 96 48"><rect x="4" y="6" width="88" height="36" rx="12" fill="#2f7bff"/><text x="48" y="31" text-anchor="middle" font-size="20" font-weight="800" fill="#fff" font-family="sans-serif">Add</text></svg>';
+    ov.innerHTML = '<div class="card"><h2>Put the game on your Home Screen</h2><ol>' +
+      '<li><span class="pic">' + share + '</span><span>Tap the <b>Share</b> button in Safari.</span></li>' +
+      '<li><span class="pic">' + add + '</span><span>Tap <b>Add to Home Screen</b>.</span></li>' +
+      '<li><span class="pic">' + addBtn + '</span><span>Tap <b>Add</b>. Then open the star from your Home Screen!</span></li>' +
+      '</ol><button type="button" class="pwa-close" id="iosGuideClose">Got it!</button></div>';
+    document.body.appendChild(ov);
+    var close = function () { ov.remove(); };
+    ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
+    document.getElementById('iosGuideClose').addEventListener('click', close);
+    document.getElementById('iosGuideClose').focus();
+  }
+  function onInstall() {
+    try { SFX.tap(); } catch (e) { /* ignore */ }
+    if (state.prompt) {
+      var p = state.prompt; state.prompt = null;
+      p.prompt();
+      (p.userChoice || Promise.resolve({})).then(function (r) { if (r && r.outcome === 'accepted') state.installed = true; renderInstall(); });
+    } else if (state.ios) guide();
+  }
+  function renderInstall() {
+    var b = document.getElementById('installBtn');
+    if (b) b.hidden = !canInstall();
+  }
+  /* The home screen re-renders on every visit: add the button + offline badge to its bottom row each time. */
+  function decorateHome() {
+    var screen = document.getElementById('screen');
+    if (!screen || screen.getAttribute('data-mode') !== 'home' || document.getElementById('installBtn')) return;
+    var row = el('div', { class: 'pwa-row', lang: 'en' });
+    var b = el('button', { type: 'button', id: 'installBtn', class: 'install-btn', 'aria-label': 'Install app' }, ICON_DL + '<span>Install app</span>');
+    b.addEventListener('click', onInstall);
+    var badge = el('span', { id: 'offlineBadge', class: 'offline-badge' }, ICON_OK + '<span>Works offline</span>');
+    row.appendChild(b); row.appendChild(badge);
+    screen.appendChild(row);
+    renderInstall(); renderBadge();
+  }
+  new MutationObserver(decorateHome).observe(document.getElementById('screen'), { attributes: true, attributeFilter: ['data-mode'], childList: true });
+  decorateHome();
+  window.LPWPWA.guide = guide;
 })();
 
 </script>

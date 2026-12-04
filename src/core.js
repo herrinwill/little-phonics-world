@@ -5,7 +5,7 @@
   var NEED = { letters: 5, builder: 1, bubbles: 3, stage: 10 }; /* actions to unlock a sticker */
   var memory = null;
 
-  function fresh() { return { stars: 0, lang: 'en', parent: false, buddy: true, prog: {}, stickers: {} }; }
+  function fresh() { return { stars: 0, lang: 'en', parent: false, buddy: true, calm: false, prog: {}, stickers: {} }; }
   function load() {
     var s = null;
     try { var raw = window.localStorage && window.localStorage.getItem(KEY); if (raw) s = JSON.parse(raw); } catch (e) { s = null; }
@@ -21,6 +21,7 @@
     Object.keys(s.prog).forEach(function (L) { if (!plain(s.prog[L])) delete s.prog[L]; else if (s.prog[L].letters && !Array.isArray(s.prog[L].letters)) delete s.prog[L].letters; });
     s.parent = s.parent === true;
     s.buddy = s.buddy !== false; /* Phonics Buddy: default ON */
+    s.calm = s.calm === true; /* Calm mode: default OFF */
     return s;
   }
   var ST = load();
@@ -43,7 +44,13 @@
   }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
-  function reduced() { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
+  /* Calm mode (Grown-ups page) counts as reduced motion everywhere: no confetti, sparkles, flying stars or bounces. */
+  function reduced() { if (typeof ST === 'object' && ST && ST.calm) return true; try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
+  function setCalm(on) {
+    ST.calm = !!on; save();
+    document.body.classList.toggle('calm', ST.calm);
+    try { SFX.calm(ST.calm); } catch (e) { /* ignore */ }
+  }
   function restart(node, cls) { if (!node) return; node.classList.remove(cls); void node.offsetWidth; node.classList.add(cls); }
 
   var JAR = 40;
@@ -157,7 +164,7 @@
   function slugify(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); }
 
   window.LPWCore = {
-    ST: ST, save: save, el: el, esc: esc, shuffle: shuffle, restart: restart, reduced: reduced,
+    ST: ST, save: save, setCalm: setCalm, el: el, esc: esc, shuffle: shuffle, restart: restart, reduced: reduced,
     confetti: confetti, burst: burst, sparkle: sparkle, center: center, buddy: buddy, addStar: addStar, renderStars: renderStars,
     progress: progress, MODES_LIST: MODES_LIST, NEED: NEED, COLORS: COLORS,
     D: function () { return window.LPW_DATA[ST.lang] || window.LPW_DATA.en; },

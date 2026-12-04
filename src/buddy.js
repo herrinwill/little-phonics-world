@@ -52,7 +52,7 @@
   /* ---- look & feel ---- */
   function anim(cls, ms) {
     if (!btn) return;
-    ['dance', 'tilt', 'spin', 'wave'].forEach(function (c) { btn.classList.remove(c); });
+    ['dance', 'tilt', 'spin', 'wave', 'proud'].forEach(function (c) { btn.classList.remove(c); });
     void btn.offsetWidth;
     btn.classList.add(cls);
     clearTimeout(animT);
@@ -63,10 +63,35 @@
     lastText = text;
     bubble.textContent = text;
     bubble.classList.add('show');
+    placeBubble();
     clearTimeout(hideT);
     hideT = setTimeout(hideBubble, ms || 2600);
   }
-  function hideBubble() { if (bubble) bubble.classList.remove('show'); if (btn) btn.classList.remove('talk'); }
+  function hideBubble() { if (bubble) { bubble.classList.remove('show'); bubble.style.bottom = ''; } if (btn) btn.classList.remove('talk'); }
+
+  /* Upgrade pass 2026-12-04: in Listen & Pop on tall portrait phones, Hoot's speech bubble sat on the
+     sound-credits line and the bottom game bubbles. Tuck it (one line) into the gap between them. */
+  var phoneGapMq = window.matchMedia('(min-width: 360px) and (max-width: 480px) and (min-height: 760px) and (orientation: portrait)');
+  function placeBubble() {
+    if (!bubble) return;
+    bubble.style.bottom = '';
+    if (!bubble.classList.contains('show') || !phoneGapMq.matches) return;
+    var screen = document.getElementById('screen');
+    if (!screen || screen.getAttribute('data-mode') !== 'bubbles') return;
+    var short = document.querySelector('#credits .short');
+    if (!short) return;
+    var vh = window.innerHeight;
+    var limit = short.getBoundingClientRect().top;
+    if (limit > vh) limit = vh;
+    var gbs = screen.querySelectorAll('.bubble');
+    var gameBottom = 0;
+    for (var i = 0; i < gbs.length; i++) gameBottom = Math.max(gameBottom, gbs[i].getBoundingClientRect().bottom);
+    var h = bubble.getBoundingClientRect().height;
+    if (limit - gameBottom < h + 8) return;
+    var bottomEdge = limit - 4;
+    bubble.style.bottom = Math.round(vh - bottomEdge) + 'px';
+  }
+  window.addEventListener('resize', function () { placeBubble(); });
   function middle() { var r = btn.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height * 0.4 }; }
   function burst(big) {
     if (!btn || C.reduced()) return;
@@ -139,7 +164,7 @@
   }
   function sticker(key) {
     if (!on()) return;
-    anim('dance', 1000);
+    anim('proud', 1400); /* happy hop + both wings flapping */
     burst(true);
     if (!C.reduced()) C.confetti(30);
     request(key && DATA[key] ? key : pick('sticker'), { maxRuns: 1, maxWait: 8000 });

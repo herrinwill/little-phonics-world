@@ -39,7 +39,7 @@
   "ipa": "v",
   "class": "cont",
   "carrier": "וֶרֶד",
-  "source": "Microsoft Edge neural voice el-GR-AthinaNeural (female; Greek voice saying \"va\", same /v/ sound)"
+  "source": "Microsoft Edge neural voice he-IL-HilaNeural (female; \"va\" cut from Hila's own וָרֹד, same voice as the rest of the language)"
  },
  "ז": {
   "file": "06.mp3",
@@ -116,7 +116,7 @@
   "ipa": "p",
   "class": "stop",
   "carrier": "פִּיל",
-  "source": "Microsoft Edge neural voice el-GR-AthinaNeural (female; Greek voice saying \"pa\", same /p/ sound)"
+  "source": "Microsoft Edge neural voice he-IL-HilaNeural (female; \"pa\" cut from Hila's own פָּרָה, same voice as the rest of the language)"
  },
  "צ": {
   "file": "17.mp3",

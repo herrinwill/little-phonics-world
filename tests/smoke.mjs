@@ -142,7 +142,7 @@ for (const vp of VIEWPORTS) {
     check((await stars()) >= s0 + 2, `${vp.name} ${lang} letters: stars increase (${s0} -> ${await stars()})`);
     check(await page.locator('#spot svg.pic').count() === 1, `${lang} letters: picture pops`);
     // Sound / Name / Word (+ Explain in English) buttons: present, visible, >= 64px, English labels.
-    const want = lang === 'en' ? ['btnSound', 'btnName', 'btnWord'] : ['btnSound', 'btnName', 'btnWord', 'btnExplain'];
+    const want = lang === 'en' ? ['btnSound', 'btnName', 'btnWord', 'btnTrace'] : ['btnSound', 'btnName', 'btnWord', 'btnExplain', 'btnTrace'];
     const lb = await page.evaluate(() => [...document.querySelectorAll('#spot .lbtn')].map((b) => {
       b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect();
       const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
@@ -151,7 +151,7 @@ for (const vp of VIEWPORTS) {
     check(lb.map((b) => b.id).join() === want.join(), `${vp.name} ${lang} letters: spotlight buttons ${want} (${lb.map((b) => b.id)})`);
     check(lb.every((b) => b.w >= 64 && b.h >= 64), `${vp.name} ${lang} letters: spotlight buttons >= 64px (${JSON.stringify(lb.map((b) => [b.id, b.w, b.h]))})`);
     check(lb.every((b) => b.top), `${vp.name} ${lang} letters: spotlight buttons not covered (${JSON.stringify(lb.filter((b) => !b.top).map((b) => b.id))})`);
-    check(lb.map((b) => b.label).join('|') === ['Sound', 'Name', 'Word', 'Explain in English'].slice(0, want.length).join('|'), `${lang} letters: button labels in English (${lb.map((b) => b.label)})`);
+    check(lb.map((b) => b.label).join('|') === (lang === 'en' ? ['Sound', 'Name', 'Word', 'Trace'] : ['Sound', 'Name', 'Word', 'Explain in English', 'Trace']).join('|'), `${lang} letters: button labels in English (${lb.map((b) => b.label)})`);
     if (lang !== 'en') {
       const line = await page.locator('#spot .enline').textContent().catch(() => '');
       check(/ — /.test(line) && /[A-Za-z]{3,}/.test(line) && (await page.locator('#spot .enline').isVisible()), `${vp.name} ${lang} letters: plain English line on the spotlight (${line})`);
@@ -486,7 +486,8 @@ async function audioSuite() {
   // Rapid tapping 8 letters: only the last one plays, nothing stacks, no Web Speech.
   const rt = await rapidTap(page);
   console.log(`  ${T.name} rapid tap: 8 taps in ${rt.ms} ms -> ${JSON.stringify({ key: rt.key, playing: rt.playing, now: rt.now, max: rt.max, t: rt.t })}`);
-  check(rt.ms < 1600, `${T.name}: 8 taps happened quickly (${rt.ms} ms)`);
+  // Harness sanity only (the test itself must tap rapidly); 1600 ms flaked at box load ~10 (1657 ms in the 2026-12-02 audit).
+  check(rt.ms < 2500, `${T.name}: 8 taps happened quickly (${rt.ms} ms)`);
   check(rt.want.includes(rt.key), `${T.name}: rapid tap ends on the last tapped letter's name/sound (${rt.key} vs ${rt.want})`);
   check(rt.playing === true && rt.now <= 1 && rt.max <= 1, `${T.name}: exactly one clip playing after rapid taps (playing=${rt.playing}, now=${rt.now}, max=${rt.max})`);
   check(rt.t > 0, `${T.name}: last clip is actually progressing (currentTime ${rt.t})`);
@@ -732,6 +733,19 @@ async function soundSuite(page) {
   for (const l of ALL_LANGS) {
     await page.evaluate((l) => { window.__spoken.length = 0; window.LPW.setLang(l); window.LPW.goMode('letters'); window.__media.max = 0; window.__media.errors.length = 0; }, l);
     const n0 = await page.evaluate(() => window.CLIPS.log().length);
+    // Record which control glows (.speaking) as each part of the flow plays (visual cue for pre-readers).
+    await page.evaluate(() => {
+      window.__cue = [];
+      if (window.__cueObs) window.__cueObs.disconnect();
+      window.__cueObs = new MutationObserver((ms) => ms.forEach((m) => {
+        const t = m.target;
+        if (m.type === 'attributes' && t.classList && t.classList.contains('speaking')) {
+          const id = t.id || (t.classList.contains('mean') ? 'mean' : t.className);
+          if (window.__cue[window.__cue.length - 1] !== id) window.__cue.push(id);
+        }
+      }));
+      window.__cueObs.observe(document.getElementById('spot'), { subtree: true, attributes: true, attributeFilter: ['class'] });
+    });
     await page.locator('.lcard').nth(1).click();
     const exp = await page.evaluate(() => {
       const D = window.LPW_DATA[window.LPW.state().lang], L = D.letters[1], en = D.code === 'en', k = window.LPWLetters.soundKey(D, L);
@@ -745,6 +759,9 @@ async function soundSuite(page) {
     const res = await page.evaluate(() => ({ log: window.CLIPS.log(), max: window.__media.max, errs: window.__media.errors.slice(), spoken: window.__spoken.length }));
     const seq = res.log.slice(n0);
     check(seq.join('|') === want.join('|'), `${T.name}: ${l} letter tap plays ${l === 'en' ? 'name, sound, "is for <word>"' : 'name, sound, "is for", word, "which means"'} in order (${seq} vs ${want})`);
+    const cue = await page.evaluate(() => ({ seq: window.__cue.slice(), left: document.querySelectorAll('#spot .speaking').length }));
+    const wantCue = l === 'en' ? ['btnName', 'btnSound', 'btnWord'] : ['btnName', 'btnSound', 'btnWord', 'mean'];
+    check(cue.seq.join() === wantCue.join() && cue.left === 0, `${T.name}: ${l} letter tap: Name, Sound, Word${l === 'en' ? '' : ', meaning'} glow in step with the voice, then stop (${cue.seq}; left=${cue.left})`);
     check(res.max <= 1 && res.errs.length === 0 && res.spoken === 0, `${T.name}: ${l} letter-tap flow: one clip at a time, no errors, no device voice (max=${res.max}, ${res.errs}, ${res.spoken})`);
     check(exp.ipa && exp.parent.includes('IPA') && exp.parent.includes('/' + exp.ipa + '/'), `${T.name}: ${l} Parent Info shows the IPA hint (${exp.parent.slice(0, 90)})`);
     for (const [id, k] of [['btnSound', 'sound'], ['btnName', 'name'], ['btnWord', 'word'], ['btnExplain', 'explain']]) {

@@ -4,3 +4,4 @@ screenshots/
 *.log
 audio-work/
 audit/
+deploy/

@@ -3,7 +3,8 @@
 //  - Little-Phonics-World.html (standalone, works offline from file://): every English clip embedded as a data: URI.
 //  - Both: Hebrew/Greek/Thai/Spanish clip maps embedded; MP3s from ./audio/<lang>/ (or the website when on file://).
 //  - Letter-card flow: audio/for (English "is for …") embedded in the standalone; audio/means ("which means …") always streamed.
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync, rmSync, readdirSync, statSync, linkSync, copyFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -16,7 +17,7 @@ const js = [
   'art1.js', 'art2.js', 'art3.js', 'art4.js', 'art5.js', 'icons.js',
   'clips.js', 'audio.js', 'core.js', 'buddy.js',
   'mode-letters.js', 'mode-builder.js', 'mode-bubbles.js', 'mode-stage.js',
-  'app.js'
+  'mode-extras.js', 'app.js', 'pwa.js'
 ].map((f) => `/* ---- ${f} ---- */\n${src(f)}`).join('\n');
 
 if (/<\/script/i.test(js)) throw new Error('JS contains </script> — would break inlining');
@@ -137,3 +138,66 @@ if (Buffer.byteLength(standalone) > 3.5 * 1024 * 1024) throw new Error('Standalo
 writeFileSync(join(root, 'index.html'), web);
 writeFileSync(join(root, 'Little-Phonics-World.html'), standalone);
 console.log(`Built index.html (${kb(web)}, clips from ./audio/en/) and Little-Phonics-World.html (${kb(standalone)}, ${keys.length} English clips + ${Object.keys(soundEmbed).length} English letter sounds + ${buddyCount} Buddy clips + ${Object.keys(forEmbed).length} "is for" clips embedded); ${nativeCount} native clips, ${soundCount} letter sounds, ${explainCount} English explanations, ${meansCount} "which means" clips mapped`);
+
+// ---------------------------------------------------------------------------------------------------------------
+// deploy/: installable offline app (PWA) staging folder for the private test site (the orchestrator copies + deploys it).
+//   index.html = the standalone build + noindex meta + manifest/apple tags + window.LPW_PWA (turns on src/pwa.js)
+//   audio/ (hard links to ./audio, no extra disk), icons/, manifest.webmanifest, sw.js (precaches EVERY file),
+//   _headers + robots.txt copied unchanged from the staged site (/workspace/game-links/sites/lpw, read only).
+const STAGED = process.env.LPW_STAGED || '/workspace/game-links/sites/lpw';
+const dep = join(root, 'deploy');
+rmSync(dep, { recursive: true, force: true });
+mkdirSync(dep, { recursive: true });
+const walk = (d, base = '') => readdirSync(d).sort().flatMap((n) => {
+  const full = join(d, n), rel = base ? base + '/' + n : n;
+  return statSync(full).isDirectory() ? walk(full, rel) : [rel];
+});
+const audioFiles = walk(join(root, 'audio')).filter((f) => /\.(mp3|json)$/.test(f) && !/(^|\/)(approved|CREDITS)/.test(f) || /manifest\.json$/.test(f));
+for (const f of audioFiles) {
+  const to = join(dep, 'audio', f);
+  mkdirSync(dirname(to), { recursive: true });
+  try { linkSync(join(root, 'audio', f), to); } catch { copyFileSync(join(root, 'audio', f), to); }
+}
+const iconFiles = readdirSync(join(root, 'icons')).filter((f) => f.endsWith('.png')).sort();
+mkdirSync(join(dep, 'icons'));
+for (const f of iconFiles) copyFileSync(join(root, 'icons', f), join(dep, 'icons', f));
+const webmanifest = {
+  name: 'Little Phonics World', short_name: 'Phonics', description: 'A joyful picture-first phonics game for little learners. Plays offline.',
+  id: './', start_url: './', scope: './', display: 'standalone', orientation: 'any', lang: 'en', dir: 'ltr',
+  background_color: '#eaf3ff', theme_color: '#7c5cff', categories: ['education', 'kids', 'games'],
+  icons: [
+    { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+    { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+    { src: 'icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+  ]
+};
+writeFileSync(join(dep, 'manifest.webmanifest'), JSON.stringify(webmanifest, null, 1));
+for (const f of ['_headers', 'robots.txt']) {
+  if (!existsSync(join(STAGED, f))) throw new Error('Staged site file missing: ' + join(STAGED, f));
+  copyFileSync(join(STAGED, f), join(dep, f));
+}
+// Build id = hash of everything the app serves, so any change (code or audio) makes a new cache + update toast.
+const files = ['./index.html', './manifest.webmanifest', ...iconFiles.map((f) => './icons/' + f), ...audioFiles.map((f) => './audio/' + f)];
+const h = createHash('sha256').update(standalone);
+for (const f of audioFiles) h.update(f).update(readFileSync(join(root, 'audio', f)));
+for (const f of iconFiles) h.update(f).update(readFileSync(join(root, 'icons', f)));
+h.update(JSON.stringify(webmanifest)).update(src('sw.js')).update(process.env.LPW_BUILD_SALT || '');
+const BUILD_ID = h.digest('hex').slice(0, 12);
+const pwaHead = [
+  '<meta name="robots" content="noindex, nofollow">',
+  '<link rel="manifest" href="manifest.webmanifest">',
+  '<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">',
+  '<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">',
+  '<meta name="apple-mobile-web-app-capable" content="yes">',
+  '<meta name="mobile-web-app-capable" content="yes">',
+  '<meta name="apple-mobile-web-app-title" content="Phonics">',
+  '<meta name="apple-mobile-web-app-status-bar-style" content="default">'
+].join('\n');
+const pwaFlag = `<script>window.LPW_PWA = ${JSON.stringify({ build: BUILD_ID, cache: 'lpw-' + BUILD_ID, count: files.length })};</script>`;
+const CHARSET = '<meta charset="utf-8">\n';
+if (!standalone.includes(CHARSET)) throw new Error('shell.html charset marker missing');
+const depHtml = standalone.replace(CHARSET, () => CHARSET + pwaHead + '\n' + pwaFlag + '\n');
+writeFileSync(join(dep, 'index.html'), depHtml);
+writeFileSync(join(dep, 'sw.js'), src('sw.js').replace('@@BUILD@@', BUILD_ID).replace('/*@@FILES@@*/[]', () => JSON.stringify(files)));
+const bytes = files.reduce((n, f) => n + statSync(join(dep, f)).size, 0);
+console.log(`Built deploy/ (installable offline app, build ${BUILD_ID}): ${files.length} files precached (${(bytes / 1048576).toFixed(1)} MB), ${audioFiles.length} audio files hard-linked, ${iconFiles.length} icons, manifest, sw.js, _headers + robots.txt from ${STAGED}`);
