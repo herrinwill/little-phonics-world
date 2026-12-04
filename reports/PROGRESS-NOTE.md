@@ -13,3 +13,8 @@ TESTS: pwa 65/65, round3 48/48, round2 37/37, full walk 150 screens/515 clicks/0
 DEPLOY HOW-TO: node build.mjs -> copy deploy/. into /workspace/game-links/sites/lpw (keep audio/sound/approved.json + CREDITS.md) -> wrangler pages deploy /workspace/game-links/sites/lpw --project-name lpw-test-9xqw3j --branch main (set WRANGLER_CACHE_DIR to a writable dir). Pre-PWA backup: /workspace/lpw-pwa-run/sites-lpw-backup-before-pwa.
 
 HENRY ONLY: try the install on his real iPhone/Android/PC; yes/no on the 5 borrowed-voice re-records.
+
+## Update Dec 4, 2026, ~7:40 PM ET (Henry: "yes to everything else move forward")
+- 5 borrowed letter sounds replaced (42878a4). Edge voices could only say the letter NAMES on their own (checked by speech recognition), and ElevenLabs would have added yet another voice. So each sound was cut from the same language's own voice saying a real word: Hebrew ו "va" (וָרֹד) + פּ "pa" (פָּרָה), Hila; Greek Α "a" (αστέρι) + Ε "e" (ένα), Athina; Spanish J "ja" (pájaro), Dalia. Loudness matched. ElevenLabs credits used: 0. Old clips: /workspace/lpw-rerecord/old/.
+- Tests after: pwa 65/65, round3 48/48, round2 37/37, smoke ALL PASSED (9 min), full walk 150 screens / 517 clicks / 0 console or HTTP errors / 114 letters (1 wording note: Spanish Ñ "which means a big bird called a rhea" vs caption "rhea (big bird)", unchanged by this work), live-offline 18/18.
+- Redeployed lpw-test-9xqw3j (https://c9453717.lpw-test-9xqw3j.pages.dev): 200, noindex header + meta, new clips and sw.js live.
