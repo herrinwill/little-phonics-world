@@ -13,6 +13,7 @@ import { existsSync, readFileSync, statSync, mkdirSync } from 'node:fs';
 import { dirname, join, extname, normalize } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { mediaTracker } from './audio-checks.mjs';
+import { expectedSongClips, waitPart, playQuiz } from './lesson-helpers.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dep = join(root, 'deploy');
@@ -137,6 +138,20 @@ for (const l of ['en', 'he', 'el', 'th', 'es']) {
   const m = await page.evaluate(() => ({ errs: window.__media.errors.slice(), max: window.__media.max, missing: window.CLIPS.missing() }));
   check(m.errs.length === 0 && m.max <= 1, `offline ${l}: all modes play with no media errors, one clip at a time (${JSON.stringify(m)})`);
   if (l === 'he') await page.screenshot({ path: join(shots, 'pwa-offline-he.png') });
+  // lessons offline: lesson 1 song (every recorded clip from the cache, in order) -> learn -> quiz -> stars
+  await page.evaluate(() => { window.LPW.goMode('lessons'); window.LPW.lessonSpeed(5); });
+  const ln0 = await page.evaluate(() => window.CLIPS.log().length);
+  await page.locator('.lstop[data-i="0"]').click();
+  const lwant = await expectedSongClips(page, 0);
+  const toTeach = await waitPart(page, 'teach', 120000);
+  const lplayed = await page.evaluate((n) => window.CLIPS.log().slice(n), ln0);
+  check(toTeach && JSON.stringify(lplayed) === JSON.stringify(lwant), `offline ${l} lessons: song plays all ${lwant.length} clips from the cache in order (${lplayed.length})`);
+  await page.locator('#toQuiz').click();
+  const lfin = await playQuiz(page);
+  check(lfin.part === 'done' && lfin.earned === 3 && lfin.stars[l + '-1'] === 3, `offline ${l} lessons: quiz done, 3 stars saved`);
+  const lm = await page.evaluate(() => ({ errs: window.__media.errors.slice(), max: window.__media.max }));
+  check(lm.errs.length === 0 && lm.max <= 1, `offline ${l} lessons: no media errors, one clip at a time (${JSON.stringify(lm)})`);
+  await page.evaluate(() => window.LPW.lessonSpeed(1));
 }
 check(failed.length === 0, `offline: no failed requests (${failed.slice(0, 3)})`);
 check(errs.length === 0, `no console/page errors (${errs.slice(0, 3)})`);

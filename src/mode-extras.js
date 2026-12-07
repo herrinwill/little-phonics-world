@@ -134,6 +134,12 @@
     b.addEventListener('click', function () { try { SFX.tap(); } catch (e) { /* ignore */ } var v = fn(); b.setAttribute('aria-pressed', String(v)); b.querySelector('b').textContent = v ? 'On' : 'Off'; });
     return b;
   }
+  function lessonLine(code) {
+    var Ls = (window.LPW_LESSONS || {})[code] || [], m = ST.lessons[code] || {};
+    if (!Ls.length) return '';
+    var doneN = Ls.filter(function (L) { return m[L.id] > 0; }).length, stars = Ls.reduce(function (n, L) { return n + (m[L.id] || 0); }, 0);
+    return '<li class="gu-lessons"><b>' + doneN + ' of ' + Ls.length + '</b> lessons done (' + stars + ' of ' + (Ls.length * 3) + ' lesson stars)</li>';
+  }
   MODES.grownups = {
     title: 'Grown-ups',
     render: function (root) {
@@ -151,7 +157,7 @@
           '<li><b>' + (p.builder || 0) + '</b> words built</li>' +
           '<li><b>' + (p.bubbles || 0) + '</b> bubbles popped</li>' +
           '<li><b>' + (p.stage || 0) + '</b> notes played</li>' +
-          '<li><b>' + stickers + ' of 4</b> stickers</li></ul></section>';
+          '<li><b>' + stickers + ' of 4</b> stickers</li>' + lessonLine(code) + '</ul></section>';
       });
       h += '</div><div class="gu-total" lang="en">' + ICON.star + '<span><b>' + ST.stars + '</b> stars in the Star Jar</span></div>' +
         '<h2 class="gu-h" lang="en">Settings</h2>';
@@ -159,6 +165,7 @@
       var set = C.el('div', { class: 'gu-settings', lang: 'en' });
       set.appendChild(toggleRow('calmToggle', 'Calm mode (fewer animations, softer sounds)', ST.calm, function () { C.setCalm(!ST.calm); return ST.calm; }));
       set.appendChild(toggleRow('guBuddy', 'Phonics Buddy (Hoot)', ST.buddy !== false, function () { var t = document.getElementById('buddyToggle'); if (t) t.click(); return ST.buddy !== false; }));
+      set.appendChild(toggleRow('guLessons', 'Unlock all lessons', ST.lessonsAll, function () { ST.lessonsAll = !ST.lessonsAll; C.save(); return ST.lessonsAll; }));
       set.appendChild(toggleRow('guParent', 'Parent Info (transliterations and sounds)', ST.parent, function () { var t = document.getElementById('parentBtn'); if (t) t.click(); return ST.parent; }));
       root.appendChild(set);
       var back = C.el('button', { type: 'button', id: 'guBack', class: 'gu-back', lang: 'en', 'aria-label': 'Back to the games' }, ICON.home + '<span>Back to the games</span>');

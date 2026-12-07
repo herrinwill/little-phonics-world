@@ -116,7 +116,7 @@
   function tick() {
     var p = pend; if (!p) return;
     if (!on() || p.nav !== navN || CLIPS.runs() - p.runs0 > p.maxRuns || now() - p.t0 > p.maxWait) { pend = null; return; }
-    if (CLIPS.busy()) p.idle = 0; else p.idle++;
+    if (CLIPS.busy() || (window.SONG && SONG.active())) p.idle = 0; else p.idle++; /* never talk over a lesson song */
     if (p.idle >= p.need) { pend = null; speak(p.key); return; }
     p.timer = setTimeout(tick, 150);
   }
@@ -184,6 +184,7 @@
     if (!btn) return;
     btn.setAttribute('data-mode', mode);
     if (mode === 'home' || mode === prev || !started) return;
+    if (mode === 'lessons') { anim('wave', 1400); return; } /* lessons start with a song: no welcome line on top of it */
     if (welcomedModes[mode]) { anim('wave', 1400); return; }
     welcomedModes[mode] = 1;
     welcome({ maxRuns: 1 });

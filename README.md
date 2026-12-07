@@ -39,6 +39,28 @@ Each language also has word-builder words, numbers 1–10, 7 colors and 8 animal
 
 **English meanings everywhere:** in Hebrew, Greek, Thai and Spanish, every spotlight word, builder word, bubble, number, color and animal shows a small, always-visible English caption (e.g. "= cat"). An American child and parent always know what the word means.
 
+## Lessons (sing, learn, quiz) 🎵
+
+The big **Lessons** card on the home screen opens a winding road of lesson bubbles for the current language. Each bubble shows its letters and 0–3 stars. Lesson 1 is open; finishing a lesson unlocks the next one. Grown-ups can open every lesson with **Unlock all lessons** on the Grown-ups page.
+
+| Language | Lessons | Letters per lesson |
+|---|---|---|
+| English | 9 | A E · I O U (short vowels) · B C D · F G H · J K L · M N P · Q R S · T V W · X Y Z |
+| Hebrew | 7 | 3 letters each in alphabet order (the last lesson has ק ר שׁ ת) |
+| Greek | 8 | 3 letters each, Α to Ω |
+| Thai | 7 | 3 consonants each, ก to อ |
+| Spanish | 7 | 3 letters each, A to Z (Ñ included) |
+
+Every letter of every language is in exactly one lesson. A lesson has three parts:
+
+1. **Song** (about 25–45 seconds): an original, bouncy 70s-style jingle (synth melody, funky bass, chord stabs and drums, all made live with Web Audio, no music files). The game's own recorded clips drop in on the beat: the letter's name, its real sound, "is for …" (and in other languages the native word and "which means …"). The lyrics are shown karaoke-style, word by word, with a bouncing ball. Boomer the singing boombox and the letter pals (round letter friends with big fluffy hair and platform shoes) dance on a sunburst stage. The music gets quieter whenever a voice clip plays. **Replay** and **Skip** buttons.
+2. **Learn**: one card per letter with its picture and word (plus the English meaning). Tapping a card plays the same flow as the Letter Factory: name, then sound, then "is for …" (then "which means …").
+3. **Quiz**: 3–5 picture-first questions: hear a sound and pick the letter, hear a word and pick its first letter, or pick the picture that starts with a letter. The big **Hear it** button replays the question. A wrong tap only giggles and wiggles. After two wrong tries the right answer glows.
+
+Then come the stars (3 with no mistakes, 2 with one or two, 1 otherwise). They are saved per lesson and per language on the device, and private mode works too. The stars also go into the Star Jar. Hoot cheers with his own recorded lines, but he never talks during a song. **Practice this** opens the Letter Factory with just that lesson's letters, and a **Show all letters** button brings the rest back. **Next lesson** and **Map** buttons are there too.
+
+Only one clip plays at a time. Leaving the screen (Home, Map or language switch) stops the music and the voice. **Calm mode** makes the song slower and softer, with no bouncing or spinning. Reduced-motion settings also turn off the bouncing. Lessons work offline in the installed app, because they use only the clips that are already cached.
+
 ## Four games and a sticker book
 
 1. **Letter & Sound Factory**: letter friends with blinking eyes. Tap one and it dances, says its name, its sound and "is for <word>" (other languages add "which means <English word>"), its picture pops up, and you earn a star.
@@ -66,7 +88,7 @@ Classic, research-backed early-literacy games: **LeapFrog Letter Factory** and *
 ## Development
 
 ```
-src/            source files (CSS, per-language data, SVG art, audio, modes, app)
+src/            source files (CSS, per-language data, SVG art, audio, modes, app; lessons-data.js, lesson-song.js, lesson-art.js, mode-lessons.js, style5.css)
 audio/en/       natural English voice clips (MP3) + manifest.json (key -> spoken text)
 audio/he|el|th|es/  native voice clips NNN.mp3 + manifest.json (exact spoken text -> file; embedded into both builds)
 audio/sound/<lang>/  letter SOUND clips NN.mp3 + manifest.json (114: en 26, he 22, el 24, th 21, es 21); approved.json; CREDITS.md
@@ -81,11 +103,12 @@ tests/          headless-Chrome smoke tests (Playwright): index.html over a loca
 ```
 node build.mjs
 node tests/smoke.mjs        # screenshots go to screenshots/
-node tests/round2.mjs; node tests/round3.mjs; node tests/pwa.mjs   # upgrades, tracing/grown-ups, offline app
+node tests/round2.mjs; node tests/round3.mjs; node tests/pwa.mjs   # upgrades, tracing/grown-ups, offline app (incl. offline lessons)
+node tests/lessons.mjs      # Lessons: 5 languages x desktop/phone (song, karaoke, learn, quiz, stars, practice, calm)
 # deploy/ = installable offline app: index.html (standalone + noindex + manifest), audio/ (hard links), icons/, manifest.webmanifest, sw.js, _headers, robots.txt
 ```
 
-A small test hook is exposed as `window.LPW` (`setLang(code)`, `goMode(name)`, `state()`, `audioState()`).
+A small test hook is exposed as `window.LPW` (`setLang(code)`, `goMode(name)`, `state()`, `audioState()`, plus for Lessons `lessonState()`, `songState()`, `lessonSpeed(k)` (fast-forwards the song), `openLesson(i)`, `unlockAllLessons(on)`).
 
 ## Credits
 

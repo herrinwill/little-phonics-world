@@ -5,7 +5,7 @@
   var NEED = { letters: 5, builder: 1, bubbles: 3, stage: 10 }; /* actions to unlock a sticker */
   var memory = null;
 
-  function fresh() { return { stars: 0, lang: 'en', parent: false, buddy: true, calm: false, prog: {}, stickers: {} }; }
+  function fresh() { return { stars: 0, lang: 'en', parent: false, buddy: true, calm: false, prog: {}, stickers: {}, lessons: {}, lessonsAll: false }; }
   function load() {
     var s = null;
     try { var raw = window.localStorage && window.localStorage.getItem(KEY); if (raw) s = JSON.parse(raw); } catch (e) { s = null; }
@@ -22,6 +22,13 @@
     s.parent = s.parent === true;
     s.buddy = s.buddy !== false; /* Phonics Buddy: default ON */
     s.calm = s.calm === true; /* Calm mode: default OFF */
+    /* Lessons: best stars per lesson per language ({lang: {lessonId: 0-3}}); grown-ups can unlock every lesson. */
+    if (!plain(s.lessons)) s.lessons = {};
+    Object.keys(s.lessons).forEach(function (L) {
+      if (!plain(s.lessons[L])) { delete s.lessons[L]; return; }
+      Object.keys(s.lessons[L]).forEach(function (id) { var v = s.lessons[L][id]; if (typeof v !== 'number' || !(v >= 0)) delete s.lessons[L][id]; else s.lessons[L][id] = Math.min(3, Math.floor(v)); });
+    });
+    s.lessonsAll = s.lessonsAll === true;
     return s;
   }
   var ST = load();
