@@ -3761,10 +3761,12 @@ window.ART = window.ART || {};
   function unlocked(code, i) { var Ls = lessonsOf(code); return i === 0 || ST.lessonsAll || (i > 0 && Ls[i - 1] && done(code, Ls[i - 1].id)); }
   function tap() { try { SFX.tap(); } catch (e) { /* ignore */ } }
   function la(D) { return 'lang="' + D.code + '"' + (D.dir === 'rtl' ? ' dir="rtl"' : ''); }
+  /* A delayed step only runs if the same lesson part is still on screen (leaving via Home / language / Map cancels it). */
+  function alive(my) { return !!V && V.my === my && !!document.getElementById('lesson') && !!document.getElementById('lbody'); }
   function waitIdle(fn, my, min) {
     var t0 = Date.now();
     (function w() {
-      if (!V || V.my !== my) return;
+      if (!alive(my)) return;
       var busy = (window.CLIPS && CLIPS.busy()) || (window.BUDDY && BUDDY.busy());
       if ((busy && Date.now() - t0 < 12000) || Date.now() - t0 < (min || 0)) { setTimeout(w, 120); return; }
       fn();
@@ -3887,17 +3889,17 @@ window.ART = window.ART || {};
     var stage = document.getElementById('stage70');
     if (stage) stage.style.setProperty('--beat', (60 / (song.bpm * (ST.calm ? 0.8 : 1) * SONG.speed())).toFixed(3) + 's');
     V.song.words = SONG.play(song, {
-      onWord: function (i, w) { if (V && V.my === my) karaoke(i, w); },
+      onWord: function (i, w) { if (alive(my)) karaoke(i, w); },
       onBeat: function () {
-        if (!V || V.my !== my || C.reduced()) return;
+        if (!alive(my) || C.reduced()) return;
         Array.prototype.forEach.call(document.querySelectorAll('#stage70 .palw, #stage70 .boomw'), function (n) { C.restart(n, 'beat'); });
       },
       onEnd: function () {
-        if (!V || V.my !== my) return;
+        if (!alive(my)) return;
         V.song.ended = true;
         var s = document.getElementById('songSkip');
         if (s) { s.querySelector('span').textContent = 'Next'; s.setAttribute('aria-label', 'Next: learn the letters'); s.classList.add('glow'); }
-        setTimeout(function () { if (V && V.my === my) showTeach(); }, 1400);
+        setTimeout(function () { if (alive(my)) showTeach(); }, 1400);
       },
       onStop: function () { /* tab hidden: the song stops; Replay starts it again */ }
     });
@@ -4038,7 +4040,7 @@ window.ART = window.ART || {};
       b.addEventListener('click', function () { answer(b, o, right); });
       box.appendChild(b);
     });
-    setTimeout(function () { if (V && V.my === my) playPrompt(); }, 350);
+    setTimeout(function () { if (alive(my)) playPrompt(); }, 350);
   }
   function answer(b, o, right) {
     var Q = V.quiz, D = V.D, q = Q.qs[Q.qi], my = V.my;
@@ -4106,6 +4108,7 @@ window.ART = window.ART || {};
   MODES.lessons = {
     title: 'Lessons',
     render: function (root, D) { root.removeAttribute('data-sub'); renderPath(root, D); }
+
   };
 
   window.LPWLessons = {

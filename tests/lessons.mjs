@@ -237,6 +237,30 @@ for (const vp of VPS) {
   await ctx.close();
 }
 
+// ---- leaving mid-step: no delayed lesson step runs on another screen ----
+{
+  const { ctx, page, errs } = await open(VPS[1]);
+  await page.locator('.lessons-btn').click();
+  await page.evaluate(() => window.LPW.lessonSpeed(16));
+  await page.locator('.lstop[data-i="0"]').click();
+  await page.waitForFunction(() => window.LPW.lessonState().song && window.LPW.lessonState().song.ended, null, { timeout: 60000 }).catch(() => {});
+  await page.locator('#homeBtn').click(); // song ended, "go to Learn" is pending
+  await page.waitForTimeout(2000);
+  const m1 = await page.evaluate(() => window.LPW.state().mode);
+  await page.locator('.lessons-btn').click();
+  await page.locator('.lstop[data-i="0"]').click();
+  await page.locator('#songSkip').click();
+  await page.locator('#toQuiz').click();
+  await page.locator('#qopts .qopt[data-right="1"]').click(); // next question is pending
+  await page.locator('#homeBtn').click();
+  await page.waitForTimeout(3000);
+  const m2 = await page.evaluate(() => ({ mode: window.LPW.state().mode, home: !!document.querySelector('.lessons-btn'), clip: window.CLIPS.state().key }));
+  check(m1 === 'home' && m2.mode === 'home' && m2.home && !/^(sound|tile|for|means)/.test(String(m2.clip)), `leaving mid-lesson: home stays home, no lesson step afterwards (${JSON.stringify(m2)})`);
+  check(errs.length === 0, `leaving mid-lesson: no console errors ${errs.join(' | ')}`);
+  await page.evaluate(() => window.LPW.lessonSpeed(1));
+  await ctx.close();
+}
+
 // ---- private mode: no localStorage -> lessons still play, stars kept in memory ----
 {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
