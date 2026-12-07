@@ -18,3 +18,11 @@ HENRY ONLY: try the install on his real iPhone/Android/PC; yes/no on the 5 borro
 - 5 borrowed letter sounds replaced (42878a4). Edge voices could only say the letter NAMES on their own (checked by speech recognition), and ElevenLabs would have added yet another voice. So each sound was cut from the same language's own voice saying a real word: Hebrew ו "va" (וָרֹד) + פּ "pa" (פָּרָה), Hila; Greek Α "a" (αστέρι) + Ε "e" (ένα), Athina; Spanish J "ja" (pájaro), Dalia. Loudness matched. ElevenLabs credits used: 0. Old clips: /workspace/lpw-rerecord/old/.
 - Tests after: pwa 65/65, round3 48/48, round2 37/37, smoke ALL PASSED (9 min), full walk 150 screens / 517 clicks / 0 console or HTTP errors / 114 letters (1 wording note: Spanish Ñ "which means a big bird called a rhea" vs caption "rhea (big bird)", unchanged by this work), live-offline 18/18.
 - Redeployed lpw-test-9xqw3j (https://c9453717.lpw-test-9xqw3j.pages.dev): 200, noindex header + meta, new clips and sw.js live.
+
+## LESSONS round — Dec 7, 2026 (branch claude/lessons, local commits only)
+Henry: "little phonics needs lessons too schoolhouse rock style" (style only; everything original).
+- 7298342 core engine + song + learn/quiz/stars/practice: src/lessons-data.js (9 en / 7 he / 8 el / 7 th / 7 es lessons, every letter once),
+  src/lesson-song.js (WebAudio funk/disco/shuffle jingle, recorded clips on the beat, ducking, karaoke clock), src/lesson-art.js (Boomer the
+  boombox + letter pals with bright afro-style hair + platform shoes, sunburst), src/mode-lessons.js, src/style5.css; save: ST.lessons/lessonsAll.
+- a1c747e tests/lessons.mjs (342/342) + offline lessons in tests/pwa.mjs (80/80); celebration layout fix.
+- NEXT: run round3, round2, fullwalk (now includes Lessons), smoke (nohup); README/CLAUDE-REPORT; PDF reports/Little-Phonics-World-Lessons-Report.pdf.
