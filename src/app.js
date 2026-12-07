@@ -47,6 +47,15 @@
       (D.code === 'en' ? '<div class="sub" lang="en">Let\'s play with letters and sounds!</div>' : C.mean(D, 'Hello!', 'block')) +
       '<div class="ptxt parent" style="display:inline-block">' + (D.code === 'en' ? 'Welcome! ' : C.esc(D.helloTr) + ' = “hello” in ' + D.en + '. ') +
       'Pick a game — every button is a picture, no reading needed.</div></div>';
+    /* Lessons: a big picture-first card (song -> learn -> quiz), right above the four games. */
+    if (MODES.lessons && window.LART) {
+      var Ls = (window.LPW_LESSONS || {})[D.code] || [], got = Ls.filter(function (L) { return (ST.lessons[D.code] || {})[L.id] > 0; }).length;
+      var lb = C.el('button', { class: 'lessons-btn', 'data-mode': 'lessons', 'aria-label': 'Lessons' },
+        '<span class="lsun">' + LART.icon + '</span><span class="lbl" lang="en">Lessons</span>' +
+        '<span class="lprog" lang="en" aria-hidden="true">' + Ls.map(function (L, i) { return '<i class="' + (i < got ? 'on' : '') + '"></i>'; }).join('') + '</span>');
+      lb.addEventListener('click', function () { try { SFX.tap(); } catch (e) { /* ignore */ } go('lessons'); });
+      root.appendChild(lb);
+    }
     var grid = C.el('div', { class: 'home-grid' });
     [['letters', 'm-letters'], ['builder', 'm-builder'], ['bubbles', 'm-bubbles'], ['stage', 'm-stage']].forEach(function (m) {
       var b = C.el('button', { class: 'mode-btn ' + m[1], 'data-mode': m[0], 'aria-label': MODES[m[0]].title },
@@ -67,6 +76,7 @@
     var prev = mode;
     mode = name;
     try { SPEECH.stop(); } catch (e) { /* ignore */ }
+    try { if (window.SONG) SONG.stop(); } catch (e) { /* ignore */ } /* leaving a lesson song stops its music too */
     screen.innerHTML = '';
     screen.setAttribute('data-mode', name);
     try {
@@ -116,6 +126,12 @@
     },
     audioState: function () { return window.CLIPS ? CLIPS.state() : { playing: false, key: null }; },
     langs: LANGS.slice(),
-    modes: ['home', 'letters', 'builder', 'bubbles', 'stage', 'stickers']
+    modes: ['home', 'lessons', 'letters', 'builder', 'bubbles', 'stage', 'stickers'],
+    /* Lessons test hooks: state, speed (fast-forward the song), open lesson i, unlock all. */
+    lessonState: function () { return window.LPWLessons ? LPWLessons.state() : null; },
+    lessonSpeed: function (k) { return window.SONG ? SONG.setSpeed(k) : 1; },
+    songState: function () { return window.SONG ? SONG.state() : null; },
+    openLesson: function (i) { return window.LPWLessons ? LPWLessons.open(i) : false; },
+    unlockAllLessons: function (v) { return window.LPWLessons ? LPWLessons.setUnlockAll(v) : false; }
   };
 })();

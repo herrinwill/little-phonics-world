@@ -1,0 +1,215 @@
+/* ===== Lessons: warm 70s cartoon look (orange, mustard, teal, brown accents), still bright for little kids ===== */
+:root{--o70:#ff8c1a;--m70:#ffc93c;--t70:#1fb5a8;--b70:#7a3f1d;--p70:#ff5a8a;--c70:#fff3d6}
+
+/* home card */
+.lessons-btn{
+  position:relative;display:flex;align-items:center;justify-content:center;gap:clamp(10px,2vw,22px);width:100%;
+  min-height:clamp(84px,12vh,112px);margin:0 0 clamp(12px,2vh,20px);padding:6px 18px;border-radius:34px;overflow:hidden;color:#fff;
+  background:linear-gradient(180deg,var(--o70) 0 34%,var(--m70) 34% 52%,var(--t70) 52% 100%);
+  box-shadow:0 0 0 5px #fff inset,var(--shadow);
+}
+.lessons-btn::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.0) 0 26px,rgba(255,255,255,.12) 26px 40px);pointer-events:none}
+.lessons-btn .lsun svg{width:clamp(92px,13vw,128px);height:auto;display:block;filter:drop-shadow(0 4px 0 rgba(122,63,29,.35))}
+.lessons-btn .lbl{position:relative;font-size:clamp(26px,4.4vw,40px);font-weight:900;letter-spacing:1px;color:#fff;
+  text-shadow:3px 3px 0 var(--b70),-1px -1px 0 var(--b70),1px -1px 0 var(--b70),-1px 1px 0 var(--b70)}
+.lessons-btn .lprog{position:relative;display:flex;flex-wrap:wrap;gap:4px;max-width:120px}
+.lessons-btn .lprog i{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.55);border:2px solid var(--b70)}
+.lessons-btn .lprog i.on{background:var(--m70)}
+.lessons-btn:active{transform:scale(.98)}
+@media (max-width:640px){
+  .lessons-btn{min-height:76px;padding:4px 12px;margin-bottom:12px;gap:10px}
+  .lessons-btn .lsun svg{width:84px}
+  .lessons-btn .lprog{max-width:64px;gap:3px}
+  .lessons-btn .lprog i{width:10px;height:10px}
+  #screen[data-mode="home"] .hello{margin-bottom:8px}
+  #screen[data-mode="home"] .hello .sub{font-size:16px;margin-top:2px}
+  .mode-btn{min-height:clamp(140px,19vh,200px)}
+}
+@media (min-width:641px) and (max-height:920px) and (min-height:501px){
+  .lessons-btn{min-height:clamp(76px,10.5vh,96px);margin-bottom:clamp(10px,1.6vh,16px)}
+  .lessons-btn .lsun svg{width:clamp(80px,11vh,110px)}
+  .mode-btn{min-height:clamp(130px,19vh,190px)}
+  .mode-btn svg{width:clamp(72px,13vh,125px)}
+}
+@media (max-height:500px) and (orientation:landscape){
+  .lessons-btn{min-height:70px;margin-bottom:10px}
+  .lessons-btn .lsun svg{width:76px}
+}
+
+/* path / map */
+.lessons-title .ico svg{width:64px;height:auto}
+.lpath-sub{text-align:center;font-weight:900;font-size:clamp(17px,2.4vw,22px);color:var(--b70);margin:0 0 8px}
+.lpath{position:relative;width:min(640px,100%);margin:0 auto;
+  background:radial-gradient(circle at 50% 0,rgba(255,201,60,.35),rgba(255,201,60,0) 60%);border-radius:40px}
+.lpath .road{position:absolute;inset:0;width:100%;height:100%}
+.lstop{position:absolute;transform:translate(-50%,-50%);width:clamp(88px,22vw,108px);height:clamp(88px,22vw,108px);border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fff 0 12%,var(--c) 13%);border:5px solid #fff;box-shadow:0 0 0 4px var(--b70),var(--shadow);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;padding:0}
+.lstop .lnum{position:absolute;top:-12px;left:-10px;width:34px;height:34px;border-radius:50%;background:var(--m70);color:var(--b70);font-weight:900;
+  display:grid;place-items:center;border:3px solid var(--b70);font-size:18px}
+.lstop .lchs{display:flex;gap:1px;font-weight:900;font-size:clamp(20px,5vw,28px);line-height:1;text-shadow:2px 2px 0 var(--b70)}
+.lstop .stars3{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);display:flex;gap:0}
+.stars3 .st svg{width:26px;height:26px;filter:grayscale(1) opacity(.35)}
+.stars3 .st.on svg{filter:drop-shadow(0 2px 0 rgba(122,63,29,.45))}
+.lstop.locked{background:#d9d3ee;box-shadow:0 0 0 4px #a79fd0,var(--shadow);color:#8c84b8}
+.lstop.locked .lchs{text-shadow:none;opacity:.55}
+.lstop .llock{position:absolute;right:-8px;bottom:6px;width:38px;height:38px;background:#fff;border-radius:50%;display:grid;place-items:center;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.lstop .llock svg{width:28px;height:28px}
+.lstop.next{animation:stopPulse 1.4s ease-in-out infinite}
+.lstop.nope{animation:wiggle .5s}
+@keyframes stopPulse{0%,100%{box-shadow:0 0 0 4px var(--b70),0 0 0 10px rgba(255,201,60,.9),var(--shadow)}50%{box-shadow:0 0 0 4px var(--b70),0 0 0 18px rgba(255,201,60,.3),var(--shadow)}}
+
+/* lesson shell */
+.lesson{max-width:1000px;margin:0 auto}
+.lhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.lmap{display:flex;align-items:center;gap:6px;min-height:64px;padding:6px 16px 6px 10px;border-radius:32px;background:#fff;box-shadow:var(--shadow);font-weight:900;color:var(--b70);font-size:18px}
+.lmap svg{width:44px;height:44px}
+.lsteps{display:flex;gap:6px;flex:1;justify-content:center;flex-wrap:wrap}
+.lstep{display:flex;align-items:center;gap:6px;padding:6px 12px 6px 6px;border-radius:24px;background:rgba(255,255,255,.7);font-weight:900;color:#8c84b8;font-size:16px}
+.lstep i{font-style:normal;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#e7e2f7;color:#8c84b8}
+.lstep.on{background:var(--m70);color:var(--b70);box-shadow:0 0 0 3px var(--b70)}
+.lstep.on i{background:var(--o70);color:#fff}
+.lstep.past i{background:var(--t70);color:#fff}
+.ltitle{font-weight:900;color:var(--b70);font-size:18px;background:#fff;border-radius:20px;padding:6px 14px;box-shadow:var(--shadow)}
+.ltitle span{margin-left:4px}
+
+/* song stage */
+.stage70{position:relative;height:clamp(230px,40vh,340px);border-radius:34px;overflow:hidden;border:5px solid #fff;box-shadow:0 0 0 4px var(--b70),var(--shadow);
+  background:var(--c70);display:flex;align-items:flex-end;justify-content:center;gap:clamp(6px,2vw,24px);padding:0 10px 10px}
+.stage70 .sunburst{position:absolute;inset:-30%;width:160%;height:160%;opacity:.9}
+.stage70 .sunburst .rays{transform-origin:100px 100px;animation:raySpin 40s linear infinite}
+@keyframes raySpin{to{transform:rotate(360deg)}}
+.stage70::after{content:"";position:absolute;left:0;right:0;bottom:0;height:22%;background:repeating-linear-gradient(90deg,var(--o70) 0 40px,var(--m70) 40px 80px);border-top:5px solid var(--b70)}
+.boomw{position:relative;z-index:2;width:clamp(110px,20vw,190px);flex:none;align-self:flex-end;margin-bottom:6px}
+.boomw svg{width:100%;height:auto;display:block}
+.band{position:relative;z-index:2;display:flex;align-items:flex-end;gap:clamp(4px,1.4vw,16px)}
+.palw{position:relative;width:clamp(70px,12vw,118px);transition:transform .25s}
+.palw .pal{width:100%;height:auto;display:block}
+.pal-ch{position:absolute;left:0;right:0;top:45%;text-align:center;font-weight:900;font-size:clamp(22px,4.4vw,42px);color:#fff;
+  text-shadow:2px 2px 0 var(--b70),-1px -1px 0 var(--b70);line-height:1;pointer-events:none}
+.palw.lit{transform:scale(1.18) translateY(-6px);z-index:3}
+.palw.lit::before{content:"";position:absolute;left:-12%;right:-12%;bottom:-6px;height:22px;border-radius:50%;background:rgba(255,255,255,.75)}
+.stage70.all .palw{transform:scale(1.06)}
+.palw.beat .pal,.boomw.beat svg{animation:beatHop var(--beat,.5s) ease-out}
+.boomw.sing .mouth{animation:singMouth .35s ease-in-out 2}
+@keyframes beatHop{0%{transform:translateY(0) scale(1,1)}25%{transform:translateY(-12px) scale(.97,1.04)}60%{transform:translateY(0) scale(1.05,.95)}100%{transform:none}}
+@keyframes singMouth{50%{transform:scaleY(1.5);transform-origin:100px 113px}}
+.picpop{position:absolute;z-index:4;right:clamp(8px,3vw,30px);top:clamp(8px,3vw,22px);width:clamp(84px,16vw,150px);height:clamp(84px,16vw,150px);
+  background:#fff;border-radius:50%;box-shadow:0 0 0 5px var(--m70),0 0 0 9px var(--b70),var(--shadow);display:grid;place-items:center;padding:12px;
+  opacity:0;transform:scale(.3);transition:opacity .25s,transform .35s cubic-bezier(.3,1.6,.5,1)}
+.picpop.show{opacity:1;transform:scale(1)}
+.picpop .pic{width:100%;height:100%}
+
+/* karaoke */
+.karaoke{position:relative;margin:14px auto 0;background:#fff;border-radius:28px;padding:30px 16px 12px;box-shadow:0 0 0 4px var(--b70),var(--shadow);min-height:132px;text-align:center}
+.kline{font-weight:900;line-height:1.35;min-height:1.4em}
+.kline.cur{font-size:clamp(24px,4.4vw,40px);color:#b9a98f}
+.kline.nxt{font-size:clamp(15px,2.4vw,20px);color:#c9bfae;margin-top:4px}
+.kw{display:inline-flex;flex-direction:column;align-items:center;vertical-align:top;border-radius:14px;padding:0 4px;transition:color .15s,background .15s}
+.kw small{font-size:.48em;font-weight:800;color:inherit;opacity:.9}
+.kw.voice{color:#d6b7a0}
+.kline.cur .kw.sung{color:var(--b70)}
+.kline.cur .kw.now{color:#fff;background:var(--o70);box-shadow:0 3px 0 var(--b70)}
+.kline.cur .kw.now.voice{background:var(--t70)}
+.ball{position:absolute;left:0;top:0;width:22px;height:22px;border-radius:50%;background:var(--p70);border:3px solid #fff;box-shadow:0 0 0 2px var(--b70);
+  opacity:0;transition:transform .18s ease-out}
+.ball.on{opacity:1}
+.ball.hop{animation:ballHop .3s ease-out}
+@keyframes ballHop{0%{margin-top:0}40%{margin-top:-14px}100%{margin-top:0}}
+
+/* big lesson buttons */
+.lctrls{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:14px 0 6px}
+.lbig{display:flex;align-items:center;gap:8px;min-height:72px;min-width:150px;padding:8px 22px 8px 14px;border-radius:40px;background:#fff;box-shadow:0 0 0 4px var(--b70),var(--shadow);
+  font-weight:900;font-size:clamp(18px,2.6vw,24px);color:var(--b70);justify-content:center}
+.lbig svg{width:46px;height:46px;flex:none}
+.lbig.go{background:var(--t70);color:#fff;text-shadow:2px 2px 0 var(--b70)}
+.lbig.replay{background:var(--m70)}
+.lbig.skip{background:#ffe0c2}
+.lbig.practice{background:var(--o70);color:#fff;text-shadow:2px 2px 0 var(--b70)}
+.lbig.practice svg{width:52px;height:52px}
+.lbig.mapb{background:#fff}
+.lbig.glow{animation:glow 1.2s ease-in-out infinite}
+.lbig:active,.lmap:active{transform:scale(.96)}
+
+/* teach */
+.linstr{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:900;font-size:clamp(18px,2.8vw,26px);color:var(--b70);margin:4px 0 12px}
+.linstr svg{width:48px;height:48px}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,44%),1fr));gap:clamp(10px,2vw,20px)}
+.tcard{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 8px 14px;border-radius:30px;background:#fff;
+  box-shadow:0 0 0 4px var(--c),var(--shadow);min-height:64px}
+.tcard .tpal{width:clamp(70px,12vw,100px)}
+.tcard .tpal{position:relative}
+.tcard .tpal .pal{width:100%;height:auto;display:block}
+.tcard .tpic{width:clamp(80px,14vw,120px);height:clamp(80px,14vw,120px)}
+.tcard .tpic .pic{width:100%;height:100%}
+.tcard .tword{font-weight:900;font-size:clamp(22px,3.4vw,32px);color:var(--ink)}
+.tcard.heard::after{content:"✓";position:absolute;top:8px;right:12px;width:34px;height:34px;border-radius:50%;background:var(--t70);color:#fff;font-weight:900;display:grid;place-items:center}
+.tcard.dance{animation:dance .7s}
+.lesson .lbig.go#toQuiz{margin:18px auto 4px}
+
+/* quiz */
+.qdots{display:flex;gap:10px;justify-content:center;margin:2px 0 10px}
+.qd{width:22px;height:22px;border-radius:50%;background:#e7e2f7;border:3px solid #fff;box-shadow:0 0 0 2px #c9c1ea}
+.qd.on{background:var(--m70);box-shadow:0 0 0 3px var(--b70)}
+.qd.ok{background:var(--t70)}
+.qcard{background:#fff;border-radius:34px;padding:14px;box-shadow:0 0 0 4px var(--b70),var(--shadow)}
+.qprompt{display:flex;align-items:center;justify-content:center;gap:clamp(10px,3vw,28px);flex-wrap:wrap}
+.qprompt .hear{display:flex;flex-direction:column;align-items:center;justify-content:center;width:clamp(96px,16vw,124px);height:clamp(96px,16vw,124px);border-radius:50%;
+  background:var(--m70);box-shadow:0 0 0 4px var(--b70),var(--shadow);font-weight:900;color:var(--b70);font-size:16px}
+.qprompt .hear svg{width:56%;height:auto}
+.qprompt .hear.talking{animation:bump .5s}
+.qpic{display:flex;flex-direction:column;align-items:center}
+.qpic .pic{width:clamp(100px,18vw,150px);height:clamp(100px,18vw,150px)}
+.qletter{font-size:clamp(64px,12vw,110px);font-weight:900;color:var(--o70);text-shadow:4px 4px 0 var(--b70);line-height:1.1}
+.qtext{flex-basis:100%;text-align:center;font-weight:900;color:var(--b70);font-size:clamp(17px,2.6vw,24px)}
+.qopts{display:flex;gap:clamp(10px,3vw,26px);justify-content:center;flex-wrap:wrap;margin-top:12px}
+.qopt{width:clamp(96px,24vw,150px);height:clamp(96px,24vw,150px);border-radius:32px;background:var(--c);box-shadow:0 0 0 4px #fff inset,0 0 0 4px var(--b70),var(--shadow);
+  display:grid;place-items:center;color:#fff}
+.qopt .qch{font-size:clamp(48px,10vw,80px);font-weight:900;text-shadow:3px 3px 0 rgba(43,35,80,.35);line-height:1}
+.qopt.picopt{background:#fff;box-shadow:0 0 0 5px var(--c),0 0 0 9px var(--b70),var(--shadow);padding:10px}
+.qopt.picopt .pic{width:100%;height:100%}
+.qopt.wiggle{animation:wiggle .5s}
+.qopt.right{animation:pop .5s;box-shadow:0 0 0 6px var(--t70),0 0 0 10px #fff,var(--shadow)}
+.qopt.hint{animation:glow 1s ease-in-out infinite}
+
+/* done */
+.ldone{display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--c70);border-radius:34px;padding:16px;box-shadow:0 0 0 4px var(--b70),var(--shadow);
+  background-image:repeating-conic-gradient(from 0deg at 50% 110%,rgba(255,201,60,.45) 0 8deg,rgba(255,140,26,.18) 8deg 16deg)}
+.ldone .boomw{width:clamp(120px,22vw,180px);margin:0}
+.ldone .boomw.dance svg{animation:beatHop .6s ease-out infinite}
+.dstars .stars3 .st svg{width:clamp(58px,10vw,84px);height:clamp(58px,10vw,84px)}
+.dstars .stars3 .st.on{animation:pop .6s backwards}
+.dstars .stars3 .st:nth-child(2){animation-delay:.25s}.dstars .stars3 .st:nth-child(3){animation-delay:.5s}
+.dtext{font-size:clamp(28px,5vw,46px);font-weight:900;color:#fff;text-shadow:3px 3px 0 var(--b70),-1px -1px 0 var(--b70)}
+
+/* Practice this: Letter Factory with just the lesson's letters */
+.show-all{display:flex;align-items:center;gap:8px;margin:0 auto 12px;min-height:64px;padding:6px 20px 6px 10px;border-radius:32px;background:#fff;box-shadow:var(--shadow);font-weight:900;font-size:18px;color:var(--ink)}
+.show-all svg{width:46px;height:46px}
+.letter-grid.focused .lcard{animation:glow 1.6s ease-in-out infinite}
+
+@media (max-width:640px){
+  .lhead{gap:6px}
+  .lsteps{order:3;flex-basis:100%}
+  .lstep{font-size:14px;padding:4px 10px 4px 4px}
+  .ltitle{font-size:16px;margin-left:auto}
+  .stage70{height:clamp(200px,30vh,260px);gap:4px;padding:0 4px 8px}
+  .boomw{width:66px}
+  .band{gap:3px;min-width:0}
+  .palw{width:auto;flex:0 1 66px;min-width:46px}
+  .palw.lit{transform:scale(1.12) translateY(-4px)}
+  .picpop{width:78px;height:78px;padding:8px}
+  .karaoke{padding-top:28px;min-height:118px}
+  .lbig{min-width:130px;min-height:68px;padding:6px 16px 6px 10px}
+  .lbig svg{width:40px;height:40px}
+}
+
+/* Calm mode + reduced motion: no bouncing, spinning or pulsing (the song is also slower and softer) */
+body.calm .stage70 .sunburst .rays,body.calm .palw.beat .pal,body.calm .boomw.beat svg,body.calm .boomw.sing .mouth,body.calm .ball.hop,
+body.calm .lstop.next,body.calm .ldone .boomw.dance svg,body.calm .letter-grid.focused .lcard,body.calm .lbig.glow,body.calm .qopt.hint{animation:none!important}
+body.calm .palw.lit{transform:none}
+body.calm .qopt.hint{box-shadow:0 0 0 6px var(--m70),0 0 0 10px var(--b70)}
+@media (prefers-reduced-motion:reduce){
+  .stage70 .sunburst .rays,.lstop.next,.ldone .boomw.dance svg{animation:none!important}
+  .palw.lit{transform:none}
+  .qopt.hint{box-shadow:0 0 0 6px var(--m70),0 0 0 10px var(--b70)}
+}

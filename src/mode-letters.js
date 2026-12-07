@@ -40,7 +40,18 @@
         (D.code === 'en' ? ' (“B … /b/ … is for bear”). ' : ', then what the word means in English. ') +
         'Then use the big Sound, Name and Word buttons' + (D.code === 'en' ? '' : ' (and Explain in English)') + '.</div>';
       var seen = ((C.ST.prog[D.code] || {}).letters) || [];
+      /* "Practice this" from a lesson: show only that lesson's letters (same cards, same tap flow) + a "Show all letters" button. */
+      var focus = window.LPWLetters.focus && window.LPWLetters.focus.lang === D.code ? window.LPWLetters.focus.chs : null;
+      window.LPWLetters.focus = null;
+      if (focus) {
+        grid.classList.add('focused');
+        var all = C.el('button', { class: 'show-all', id: 'showAll', type: 'button', lang: 'en', 'aria-label': 'Show all letters' }, ICON.mLetters + '<span>Show all letters</span>');
+        all.addEventListener('click', function () { try { SFX.tap(); } catch (e) { /* ignore */ } window.LPW.goMode('letters'); });
+        spot.querySelector('.instr').textContent = 'Practice time! Tap a letter to hear it!';
+        root.appendChild(all);
+      }
       D.letters.forEach(function (L, i) {
+        if (focus && focus.indexOf(L.ch) < 0) return;
         var col = C.COLORS[i % C.COLORS.length];
         var b = C.el('button', {
           class: 'lcard' + (seen.indexOf(L.ch) >= 0 ? ' seen' : ''), style: '--c:' + col, 'data-i': i,
@@ -133,6 +144,14 @@
     if (t) t.classList.add('speaking');
   }
   window.LPWLetters.cue = cue;
+  /* Shared with Lessons: the very same letter-tap flow and clip entries. */
+  window.LPWLetters.playTap = function (D, L) { playTap(D, L); };
+  window.LPWLetters.entries = function (D, L) {
+    return { name: nameEntry(D, L), sound: soundEntry(D, L), word: wordEntry(D, L),
+      forClip: D.code === 'en' && window.CLIPS && CLIPS.forClip ? CLIPS.forClip(L.ch) : null,
+      isFor: D.code !== 'en' && window.CLIPS && CLIPS.isFor ? CLIPS.isFor() : null,
+      means: D.code !== 'en' && window.CLIPS && CLIPS.means ? CLIPS.means(D.code, L.ch) : null };
+  };
   /* A big button pressed on its own glows while its clip plays, then stops (also stops if Hoot starts talking). */
   var ownT = null;
   function ownGlow(part) {

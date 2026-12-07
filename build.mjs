@@ -11,13 +11,13 @@ import { fileURLToPath } from 'node:url';
 const root = dirname(fileURLToPath(import.meta.url));
 const src = (f) => readFileSync(join(root, 'src', f), 'utf8');
 
-const css = ['style.css', 'style2.css', 'style3.css', 'style4.css'].map(src).join('\n');
+const css = ['style.css', 'style2.css', 'style3.css', 'style4.css', 'style5.css'].map(src).join('\n');
 const js = [
   'data-en.js', 'data-he.js', 'data-el.js', 'data-th.js', 'data-es.js',
   'art1.js', 'art2.js', 'art3.js', 'art4.js', 'art5.js', 'icons.js',
   'clips.js', 'audio.js', 'core.js', 'buddy.js',
   'mode-letters.js', 'mode-builder.js', 'mode-bubbles.js', 'mode-stage.js',
-  'mode-extras.js', 'app.js', 'pwa.js'
+  'mode-extras.js', 'lessons-data.js', 'lesson-art.js', 'lesson-song.js', 'mode-lessons.js', 'app.js', 'pwa.js'
 ].map((f) => `/* ---- ${f} ---- */\n${src(f)}`).join('\n');
 
 if (/<\/script/i.test(js)) throw new Error('JS contains </script> — would break inlining');
