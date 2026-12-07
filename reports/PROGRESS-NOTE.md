@@ -26,3 +26,9 @@ Henry: "little phonics needs lessons too schoolhouse rock style" (style only; ev
   boombox + letter pals with bright afro-style hair + platform shoes, sunburst), src/mode-lessons.js, src/style5.css; save: ST.lessons/lessonsAll.
 - a1c747e tests/lessons.mjs (342/342) + offline lessons in tests/pwa.mjs (80/80); celebration layout fix.
 - NEXT: run round3, round2, fullwalk (now includes Lessons), smoke (nohup); README/CLAUDE-REPORT; PDF reports/Little-Phonics-World-Lessons-Report.pdf.
+- a20d24e fix: delayed lesson steps only run while that lesson is on screen (full walk found a phone pageerror); regression test.
+- FINAL TESTS (Dec 7): lessons 344/344, pwa 80/80 (incl. offline lessons x5 languages), round3 48/48, round2 37/37,
+  full walk 175 screens / 576 clicks / 0 console + 0 HTTP errors (1 old Spanish Ñ wording note), smoke ALL PASSED
+  (first run: 1 rapid-tap timing miss while another project's smoke test loaded the box to ~31; the rerun passed).
+- DONE: README Lessons section, CLAUDE-REPORT Lessons round, reports/Little-Phonics-World-Lessons-Report.pdf (4 pages, source lessons-pdf-src.html).
+- OPEN: real-device listen (song vs voice volume); deploy (orchestrator); ideas: words-only sing-along, mixed review songs, number/color lessons.
